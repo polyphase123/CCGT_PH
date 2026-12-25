@@ -2,7 +2,7 @@
 
 Run a combined-cycle gas power plant in your browser: https://polyphase123.github.io/CCGT_PH/
 
-One gas turbine, one steam turbine, one shaft, about 390 MW net at 30 °C. A concept plant in Batangas, Philippines, with the site plan of Santa Rita and one unit of the newer Siemens SCC6-8000H type. The heat rate is shown live.
+One gas turbine, one steam turbine, one shaft, about 270 MW net at 30 °C. Built after one of the four units of the Santa Rita plant in Batangas, Philippines: a Siemens V84.3A single-shaft block with seawater cooling. Values are model values, not plant records. The heat rate is shown live.
 
 Developed by Engr. Franz Xyrlo Tobias, PEE.
 
@@ -12,6 +12,7 @@ Developed by Engr. Franz Xyrlo Tobias, PEE.
 - Look inside the machines in 3D and follow air, gas, steam and water.
 - Sit in the control room. The screens show live data and the push buttons work.
 - See the gas coast: FSRU BW Batangas, an LNG carrier, the PHLNG terminal, the Malampaya platform, pipeline and onshore plant, with Santa Rita, San Lorenzo and San Gabriel around you. Choose the LNG share and stop a supplier.
+- See the plant's situation today, contract, gas and market, and run six of those days.
 - Follow the mid-merit gas auction: ERC GAT prices, draft fuel cost caps and a live settlement for the running plant.
 - Meet 29 people who walk their rounds. Tap them, send them, or walk as one of them.
 - Start 28 faults and 5 emergencies, then send the crew or walk there yourself.
@@ -28,12 +29,13 @@ Download the folder and open `index.html`.
 
 Real-time physics in `js/model.js`: gas turbine, three-pressure reheat HRSG, steam turbine with clutch, condenser, seawater cooling, generator, Luzon grid, controls and 30 protection channels. Saturated steam follows IAPWS-IF97. Other steam properties are fits.
 
-| At 15 °C | Published by Siemens Energy | This model |
+| Item | Published | This model |
 |---|---|---|
-| Gas turbine | 296 MW | 299 MW |
-| Plant net | 440 MW | 439 MW |
-| Net efficiency | above 60 % | 60.4 % |
-| Hot start | 30 min | 28 min |
+| Pressure ratio, V84.3A | 16.6 | 16.5 |
+| Gas turbine efficiency | 38 % | 38.6 % |
+| Exhaust temperature | 567 °C | 562 °C |
+| Net efficiency | 57 to 58 % | 56.8 % |
+| Seawater, whole plant | 19 m³/s | 4 x 4.8 m³/s |
 
 The model is simplified. Trip limits and sequence steps are typical values, not the maker's settings. Prices and salaries are invented. Sources and limits are on the Guide page.
 
