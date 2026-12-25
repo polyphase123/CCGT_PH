@@ -14,7 +14,7 @@ const heatT = (t, out) => heat(60 + (t - 40) * 1.55, out); // stretched for the 
 class Plant3D {
   constructor(host, lh, pickCb) {
     this.host = host; this.lh = lh; this.onPick = pickCb; const mob = this.mob = matchMedia('(pointer: coarse)').matches;
-    const r = this.r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1.4 : 1.75)); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.86; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; host.prepend(r.domElement);
+    const r = this.r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); this.prMax = Math.min(devicePixelRatio || 1, mob ? 1.4 : 1.75); this.pr = Math.min(this.prMax, 1.2); r.setPixelRatio(this.pr); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.86; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; host.prepend(r.domElement);
     r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); r.domElement.addEventListener('webglcontextrestored', () => { this.lost = false; r.shadowMap.needsUpdate = true; });
     this.sc = new T.Scene(); this.sc.background = new T.Color(0xb4cad6); this.sc.fog = new T.Fog(0xb4cad6, 420, 1500); Realism.reflections(this);
     this.cam = new T.PerspectiveCamera(38, 1, 0.2, 2600); this.tgt = V(0, 8, 0); this.sph = { r: 210, th: 0.5, ph: 1.08 }; this.goal = null;
@@ -249,9 +249,11 @@ class Plant3D {
   resize() { const w = Math.max(50, this.host.clientWidth), h = Math.max(50, this.host.clientHeight); this.W = w; this.H = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   setWalk(m) { this.walk = m; if (m) { this.mode('site'); this.setOpen(true); this.goal = null; this.sph.r = 6; this.sph.ph = 1.2; } else if (this.sph.r < 20) this.sph.r = 40; this.onwalk && this.onwalk(m); }
 
+  /* picture sharpness follows the frame rate: fewer pixels when slow, more when there is room */
+  adapt(ms) { if (ms > 200 || ms < 1 || document.hidden) return; this.ema = (this.ema || 20) * 0.94 + ms * 0.06; this.adT = (this.adT || 0) + ms; if (this.adT < 1100) return; this.adT = 0; let k = this.pr; if (this.ema > 23.5) { k = Math.max(0.7, k * (this.ema > 34 ? 0.78 : 0.88)); this.prMax = Math.max(0.7, Math.min(this.prMax, this.pr * 0.97)); this.good = 0; } else if (this.ema < 18.4 && (this.good = (this.good || 0) + 1) > 3) { k = Math.min(this.prMax, k * 1.1); this.good = 0; } if (Math.abs(k - this.pr) > 0.02) { this.pr = k; this.r.setPixelRatio(k); this.resize(); this.ema = 20; } }
   /* ---- each frame ---- */
   update(p, ms, rate) {
-    if (this.lost) return; const dt = Math.min(0.1, ms / 1000), s = p.s, o = p.o, t = this.t += dt, room = this.opt.mode === 'room'; rate = Math.min(rate, 20); const run = rate > 0 ? 1 : 0;
+    if (this.lost) return; this.adapt(ms); const dt = Math.min(0.1, ms / 1000), s = p.s, o = p.o, t = this.t += dt, room = this.opt.mode === 'room'; rate = Math.min(rate, 20); const run = rate > 0 ? 1 : 0;
     /* camera */
     if (this.goal) { const g = this.goal, k = 1 - Math.exp(-dt * 3.4); this.tgt.lerp(g.t, k); let d = ((g.th - this.sph.th + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; this.sph.th += d * k; this.sph.ph += (g.ph - this.sph.ph) * k; this.sph.r *= Math.exp(Math.log(g.r / this.sph.r) * k); if (this.tgt.distanceTo(g.t) < 0.05 && Math.abs(this.sph.r - g.r) < 0.05 && Math.abs(d) < 0.004) this.goal = null; }
     if (this.walk) { const q = this.walk; this.tgt.set(q.x, (q.y || 0) + 1.6, q.z); } else if (!room) { const K = this.keys, f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0), g = (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0); if (f || g) this.pan(-g * dt * 600, f * dt * 600); }
@@ -267,7 +269,7 @@ class Plant3D {
     const M4 = this._m || (this._m = new T.Matrix4()); if (this.opt.flow && !room) { this.dot.visible = true; for (const f of this.flows) { const v = cl(V1[f.key] || 0, 0, 1.3), on = v > 0.015; if (!on && f.dead) continue; f.dead = !on; f.off = (f.off + dt * run * (0.8 + v * 7) * (on ? 1 : 0) / f.len) % 1; for (let k = 0; k < f.n; k++) { const u = ((k / f.n + f.off) % 1) * f.S, i = Math.floor(u), a = f.pt[i], b = f.pt[Math.min(f.S, i + 1)], w = u - i, r = on ? f.r : 0; M4.makeScale(r, r, r); M4.setPosition(a.x + (b.x - a.x) * w, a.y + (b.y - a.y) * w, a.z + (b.z - a.z) * w); this.dot.setMatrixAt(f.i0 + k, M4); } } this.dot.instanceMatrix.needsUpdate = true; } else this.dot.visible = false;
     if (this.gasP.visible = this.opt.open && this.opt.flow && !room && o.Wg > 15) { const sp = dt * run * (0.02 + 0.075 * o.Wg / 600), O = [0, 0, 0]; this.gs.forEach((g, i) => { g.u += sp * (g.u > 0.6 && g.u < 0.86 ? 0.8 : g.u > 0.2 && g.u < 0.52 ? 1.2 : 1); if (g.u >= 1) g.u -= 1; this.gasAt(g, p, O, q); this.gp.set(O, i * 3); this.gc[i * 3] = q.r; this.gc[i * 3 + 1] = q.g; this.gc[i * 3 + 2] = q.b; }); this.gasP.geometry.attributes.position.needsUpdate = this.gasP.geometry.attributes.color.needsUpdate = true; }
     if (!room) this.weather(p, dt, run, t); Room.update(this, p, ms); if (this.crew) this.crew.update(p, dt, room);
-    if ((this.shT = (this.shT || 0) + ms) > 2500 && !room && !this.mob) { this.shT = 0; this.r.shadowMap.needsUpdate = true; }
+    if ((this.shT = (this.shT || 0) + ms) > 7000 && !room && !this.mob) { this.shT = 0; this.r.shadowMap.needsUpdate = true; }
     this.r.render(this.sc, c); this.tags(p, room);
   }
   /* light from the sky: scaled on every material, because the reflections do not follow the sun by themselves */
