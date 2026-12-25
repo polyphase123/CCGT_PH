@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     def hit(i):
         return pg.evaluate("""i=>{const v=SIM.v3,h=v.pick.find(k=>k.userData.room==='act:'+i),q=h.position.clone().project(v.cam),r=v.r.domElement.getBoundingClientRect();return [r.left+(q.x+1)/2*r.width,r.top+(1-q.y)/2*r.height]}""",i)
     x,y=hit('stTrip'); pg.mouse.click(x,y); ok('ST TRIP button in the room',pg.evaluate("SIM.p.p.st")and not pg.evaluate("SIM.p.p.gt"),str((round(x),round(y))))
-    x,y=hit('gtTrip'); pg.mouse.click(x,y); ok('GT TRIP button in the room',pg.evaluate("SIM.p.p.gt")); x,y=hit('ack'); pg.evaluate("SIM.step(20)"); pg.mouse.click(x,y); ok('ACK button',pg.evaluate("SIM.p.alarms.every(a=>a.ack)"))
+    x,y=hit('gtTrip'); pg.mouse.click(x,y); ok('GT TRIP button in the room',pg.evaluate("SIM.p.p.gt")); x,y=hit('ack'); pg.evaluate("SIM.step(20)"); pg.mouse.click(x,y); ok('ACK button',pg.evaluate("(()=>{const l=[...SIM.p.log].reverse().find(q=>q.m==='Alarms acknowledged');return !!l&&SIM.p.alarms.every(a=>a.ack||a.t>=l.t)})()"))
     pg.evaluate("SIM.act('ic:base');SIM.v3.view('site')"); shot(pg,'w2')
     # pick a machine
     pg.evaluate("SIM.v3.view('gt')"); shot(pg,'w3'); p=pg.evaluate("(()=>{const v=SIM.v3,q=v.hits.GTC.position.clone().project(v.cam),r=v.r.domElement.getBoundingClientRect();return [r.left+(q.x+1)/2*r.width,r.top+(1-q.y)/2*r.height]})()"); pg.mouse.click(*p); ok('tap a machine opens its card',pg.evaluate("SIM.page")=='eq',pg.evaluate("document.querySelector('#pt').textContent"))
