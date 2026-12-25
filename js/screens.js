@@ -78,6 +78,21 @@ const P = {
     const q = MM.calc(p), mx = 16, Y = v => 218 - v / mx * 176, X = h => 40 + h / 24 * 366; for (const v of [0, 4, 8, 12, 16]) { line(x, [[40, Y(v)], [406, Y(v)]], T.ln, 0.8); tx(x, String(v), 34, Y(v) + 4, 12, T.mut, 'right'); } for (const h of [0, 5, 10, 15, 20, 24]) tx(x, h + ':00', X(h), 236, 12, T.mut, 'center'); const fc = q.on ? q.fc : 0, bar = (a, b, v0, v1, c) => rec(x, X(a), Y(v1), X(b) - X(a), Y(v0) - Y(v1), c); for (const [a, b, pk] of [[0, 5, 1], [5, 15, 0], [15, 24, 1]]) { if (pk || q.L.off) bar(a, b, 0, fc, T.gas); if (pk) bar(a, b, fc, fc + q.gap, T.el); }
     const P1 = []; for (let i = 0; i <= 96; i++) P1.push([X(i / 4), Y(CC.priceAt(i / 4 % 24) / 1000)]); line(x, P1, T.bg, 5); line(x, P1, T.bad, 2.6); line(x, [[X(p.c.tod), 36], [X(p.c.tod), 218]], T.ink, 1.6); tx(x, 'PhP per kWh through the day', 40, 14, 14, T.ink, 'left', 600); rec(x, 40, 252, 12, 10, T.gas); tx(x, 'Fuel cost', 57, 262, 12.5, T.ink); rec(x, 136, 252, 12, 10, T.el); tx(x, 'Auction price', 153, 262, 12.5, T.ink); rec(x, 252, 255, 14, 4, T.bad); tx(x, 'Market, example', 272, 262, 12.5, T.ink);
   } },
+  /* Santa Rita by month: average output, and how much of it Meralco bought */
+  recm: { w: 420, h: 270, d(x, p, T) {
+    const Q = REC.M, Y = v => 208 - v / 900 * 166, w = 366 / Q.length; for (const v of [0, 300, 600, 900]) { line(x, [[40, Y(v)], [406, Y(v)]], T.ln, 0.8); tx(x, String(v), 34, Y(v) + 4, 12, T.mut, 'right'); }
+    Q.forEach((q, i) => { const a = 40 + i * w + 3, b = w - 6; if (i === REC.sel) rec(x, a - 3, 42, w, 186, T.pn); rec(x, a, Y(q.mkMW), b, 208 - Y(q.mkMW), T.el); if (q.mw) rec(x, a, Y(q.mw), b, Y(q.mkMW) - Y(q.mw), T.air); tx(x, q.n.slice(0, 3), a + b / 2, 223, 11.5, i === REC.sel ? T.ink : T.mut, 'center', i === REC.sel ? 600 : 500); });
+    line(x, [[40, Y(REC.CAP)], [406, Y(REC.CAP)]], T.bad, 2, [6, 4]); tx(x, 'Average MW by month, Oct 2025 to Nov 2026', 40, 14, 14, T.ink, 'left', 600); tx(x, 'Contract capacity, 644 MW', 40, 33, 12.5, T.bad, 'left', 600);
+    rec(x, 40, 248, 12, 10, T.el); tx(x, 'Bought by Meralco', 57, 258, 12.5, T.ink); rec(x, 190, 248, 12, 10, T.air); tx(x, 'Other output, known to August', 207, 258, 12.5, T.ink);
+  } },
+  /* fuel per kWh against load: records and this model */
+  rech: { w: 420, h: 308, d(x, p, T) {
+    const X = v => 48 + (v - 450) / 400 * 356, Y = v => 226 - (v - 7000) / 700 * 180; for (const v of [7000, 7200, 7400, 7600]) { line(x, [[48, Y(v)], [404, Y(v)]], T.ln, 0.8); tx(x, v.toLocaleString('en'), 42, Y(v) + 4, 12, T.mut, 'right'); } for (const v of [450, 550, 650, 750, 850]) tx(x, String(v), X(v), 244, 12, T.mut, 'center'); tx(x, 'Fuel per kWh, Btu HHV, against average plant MW', 48, 14, 14, T.ink, 'left', 600);
+    for (const [n, c, lo] of [[3, T.lp, 460], [4, T.sel, 600]]) { const L = []; for (let m = lo; m <= (n === 3 ? 600 : 850); m += 10) { const h = REC.at(m / n); if (h > 7000 && h < 7700) L.push([X(m), Y(h)]); } line(x, L, c, 2.4); }
+    REC.M.forEach((q, i) => { if (!q.hr) return; const s = i === REC.sel, a = X(q.mw), b = Y(q.hr); x.beginPath(); x.arc(a, b, s ? 7 : 4.5, 0, 7); x.fillStyle = s ? T.bad : T.ink; x.fill(); if (s) tx(x, q.n + ', ' + Math.round(q.hr).toLocaleString('en'), Math.min(a + 10, 312), b - 9, 13, T.bad, 'left', 600); });
+    const o = p.o, h = REC.hhv(o.HR), m = o.net * 4; if (p.s.brk && o.HR && m > 450 && m < 850 && h > 7000 && h < 7680) { x.beginPath(); x.arc(X(m), Y(h), 6, 0, 7); x.strokeStyle = T.exh; x.lineWidth = 3; x.stroke(); }
+    x.beginPath(); x.arc(54, 268, 4.5, 0, 7); x.fillStyle = T.ink; x.fill(); tx(x, 'Record, one month', 70, 272, 12.5, T.ink); x.beginPath(); x.arc(226, 268, 5, 0, 7); x.strokeStyle = T.exh; x.lineWidth = 2.6; x.stroke(); tx(x, 'This unit now, times 4', 238, 272, 12.5, T.ink); rec(x, 48, 290, 16, 4, T.lp); tx(x, 'Model with 3 units', 70, 296, 12.5, T.ink); rec(x, 218, 290, 16, 4, T.sel); tx(x, 'Model with 4 units', 240, 296, 12.5, T.ink);
+  } },
   /* where the gas comes from */
   gasnet: { w: 420, h: 400, d(x, p, T, t) {
     const s = p.s, F = p.faults, m = D.mal(p), l = D.lng(p), box = (a, b, w, h, n, u, c, on) => { rec(x, a, b, w, h, on ? T.pn : T.bg, on ? c : T.ln); tx(x, n, a + w / 2, b + 20, 14, T.ink, 'center', 600); tx(x, u, a + w / 2, b + 38, 12.5, on ? T.mut : T.bad, 'center'); };

@@ -101,3 +101,5 @@ body.explain [data-i]{outline:1.5px dashed var(--gas2);outline-offset:1px;cursor
 #top>#status{flex-direction:column;align-items:flex-start;justify-content:center}
 .tb.wr .n{white-space:normal}.tb.wr td{overflow-wrap:break-word}
 .tl{list-style:none;margin:0 0 12px;padding:0 0 0 14px;border-left:2px solid var(--ln)}.tl li{padding:0 0 10px;position:relative}.tl li:before{content:'';position:absolute;left:-19px;top:7px;width:8px;height:8px;background:var(--sel)}.tl b{display:block;font-weight:600;font-size:14px}.fl .b span{display:block;font-weight:400;font-size:13px;color:var(--mut);white-space:normal;margin-top:2px}.fl .b{white-space:normal}
+
+.rt .n,.rt th:not(:first-child){text-align:right}.rt td:first-child{white-space:nowrap}.rt.wr td:first-child{white-space:normal}.rt.wr td:last-child{padding-left:8px;color:var(--mut)}#recd .note{margin-top:10px}#recs .b{padding:6px 9px;min-height:34px;font-size:14px}
