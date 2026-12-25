@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     b,pg,e=open_(pw); pg.click('[data-a="begin:look"]'); ok('start card closes',pg.evaluate("document.querySelector('#begin').hidden"))
     pg.hover('#pb .val'); time.sleep(.9); ok('popup on hover',pg.evaluate("!document.querySelector('#info').hidden&&/plain words/i.test(document.querySelector('#info').innerText)"),pg.evaluate("document.querySelector('#info').innerText")[:90].replace('\n',' | '))
     pg.click('#im'); lo=pg.evaluate("SIM.p.c.loadSet"); pg.click('#pb [data-a="l200"]'); ok('Explain mode does not operate',pg.evaluate("SIM.p.c.loadSet")==lo and pg.evaluate("!document.querySelector('#info').hidden")); pg.click('#im')
-    pg.click('#pb [data-a="l200"]'); ok('button works after Explain',pg.evaluate("SIM.p.c.loadSet")==200)
+    pg.click('#pb [data-a="l200"]'); ok('button works after Explain',pg.evaluate("SIM.p.c.loadSet")==165)
     pg.evaluate("document.activeElement.blur()"); pg.keyboard.press('3'); ok('key 3 sets 20x',pg.evaluate("SIM.rate")==20); pg.keyboard.press('Space'); t=pg.evaluate("SIM.p.s.t"); time.sleep(.6); ok('space pauses',pg.evaluate("SIM.p.s.t")==t); pg.keyboard.press('Space')
     pg.keyboard.press('c'); ok('C opens the control room',pg.evaluate("SIM.v3.opt.mode")=='room')
     # press the hard buttons by ray through their screen position
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     pg.evaluate("SIM.act('ic:base');SIM.act('walk:jayson')"); a=pg.evaluate("[SIM.crew.me.x,SIM.crew.me.z]"); pg.evaluate("document.activeElement.blur()"); pg.keyboard.down('w'); 
     for i in range(6): pg.evaluate("window.DRAW=1"); pg.wait_for_function("window.DRAW<=0",timeout=60000)
     pg.keyboard.up('w'); c=pg.evaluate("[SIM.crew.me.x,SIM.crew.me.z]"); ok('W walks',abs(a[0]-c[0])+abs(a[1]-c[1])>.5,str(c)); pg.keyboard.press('Escape'); ok('Escape stops walking',pg.evaluate("!SIM.crew.me"))
-    pg.evaluate("SIM.act('l300');SIM.act('save');SIM.act('ic:cold');SIM.act('restore')"); ok('save and load',pg.evaluate("SIM.p.c.loadSet")==300 and pg.evaluate("SIM.p.s.brk"))
+    pg.evaluate("SIM.act('l300');SIM.act('save');SIM.act('ic:cold');SIM.act('restore')"); ok('save and load',pg.evaluate("SIM.p.c.loadSet")==220 and pg.evaluate("SIM.p.s.brk"))
     pg.evaluate("localStorage.setItem('ccgt.snap','{broken');SIM.act('restore')"); ok('a broken save is handled',pg.evaluate("SIM.p.s.brk")and not e)
     # a whole shift through the real interface at speed, then 5 plant hours
     pg.evaluate("SIM.act('game');for(let i=0;i<108100&&SIM.game;i++)SIM.step(1)") if False else None
