@@ -2,6 +2,8 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0])
 from sh import *
 F=[0]
+# what the scene owns; the card uploads some of it only when first seen, so its own counter may creep
+CNT="(()=>{const g=new Set(),t=new Set();SIM.v3.sc.traverse(o=>{if(o.geometry)g.add(o.geometry.uuid);for(const m of [].concat(o.material||[]))for(const k in m)if(m[k]&&m[k].isTexture)t.add(m[k].uuid)});return {geometries:g.size,textures:t.size}})()"
 def ok(n,c,x=''):
     F[0]+=0 if c else 1; print('ok  ' if c else 'FAIL',n,x)
 with sync_playwright() as pw:
@@ -24,13 +26,13 @@ with sync_playwright() as pw:
     r=pg.evaluate("""()=>{const o=[];for(const k in DATA.JOBS){if(!DATA.JOBS[k])continue;SIM.act('ic:part');SIM.p.setFault(k,true);const why=SIM.crew.send(k);let n=0;const t=SIM.p.s.t;while(SIM.p.faults[k]&&n++<6000)SIM.step(1);if(SIM.p.faults[k])o.push(k+' '+why);else if(SIM.p.s.t-t>190)o.push(k+' slow '+Math.round(SIM.p.s.t-t))}return o}"""); ok('crew fixes every fault',not r,str(r))
     # paths do not go through machines, every place can be reached on foot
     r=pg.evaluate("""()=>{const C=SIM.crew,o=[];C.blocked(0,0);for(const a in Crew.W)for(const j of Crew.W[a][2]){const A=Crew.W[a],B=Crew.W[j];for(let i=0;i<=40;i++){const x=A[0]+(B[0]-A[0])*i/40,z=A[1]+(B[1]-A[1])*i/40;if(C.blocked(x,z)){o.push(a+'-'+j+' '+x.toFixed(0)+','+z.toFixed(0));break}}}return o}"""); ok('walkways are clear',not r,str(r))
-    pg.evaluate("SIM.act('ic:base');SIM.act('walk:jett')"); a=pg.evaluate("[SIM.crew.me.x,SIM.crew.me.z]"); pg.evaluate("document.activeElement.blur()"); pg.keyboard.down('w'); 
+    pg.evaluate("SIM.act('ic:base');SIM.act('walk:jayson')"); a=pg.evaluate("[SIM.crew.me.x,SIM.crew.me.z]"); pg.evaluate("document.activeElement.blur()"); pg.keyboard.down('w'); 
     for i in range(6): pg.evaluate("window.DRAW=1"); pg.wait_for_function("window.DRAW<=0",timeout=60000)
     pg.keyboard.up('w'); c=pg.evaluate("[SIM.crew.me.x,SIM.crew.me.z]"); ok('W walks',abs(a[0]-c[0])+abs(a[1]-c[1])>.5,str(c)); pg.keyboard.press('Escape'); ok('Escape stops walking',pg.evaluate("!SIM.crew.me"))
     pg.evaluate("SIM.act('l300');SIM.act('save');SIM.act('ic:cold');SIM.act('restore')"); ok('save and load',pg.evaluate("SIM.p.c.loadSet")==300 and pg.evaluate("SIM.p.s.brk"))
     pg.evaluate("localStorage.setItem('ccgt.snap','{broken');SIM.act('restore')"); ok('a broken save is handled',pg.evaluate("SIM.p.s.brk")and not e)
     # a whole shift through the real interface at speed, then 5 plant hours
     pg.evaluate("SIM.act('game');for(let i=0;i<108100&&SIM.game;i++)SIM.step(1)") if False else None
-    m0=pg.evaluate("SIM.v3.r.info.memory"); pg.evaluate("SIM.act('ic:base');SIM.step(180000)"); ok('five plant hours',pg.evaluate("isFinite(SIM.p.o.Pe)&&SIM.p.hist.length<5500&&SIM.p.log.length<=600")); shot(pg,'w4'); m1=pg.evaluate("SIM.v3.r.info.memory"); ok('no growth in graphics memory',m1['geometries']-m0['geometries']<3 and m1['textures']-m0['textures']<3,str([m0,m1]))
+    pg.evaluate("SIM.act('ic:base');SIM.step(180000)"); shot(pg,'w4'); m0=pg.evaluate(CNT); pg.evaluate("SIM.act('ic:base');SIM.step(180000)"); ok('five plant hours',pg.evaluate("isFinite(SIM.p.o.Pe)&&SIM.p.hist.length<5500&&SIM.p.log.length<=600")); shot(pg,'w4'); m1=pg.evaluate(CNT); ok('the scene does not grow',m1['geometries']-m0['geometries']<1 and m1['textures']-m0['textures']<1,str([m0,m1]))
     t=pg.evaluate("(()=>{const a=performance.now();for(let i=0;i<20000;i++)SIM.p.step(0.1);return (performance.now()-a)/20000})()"); ok('physics step cost',t<.05,'%.4f ms, so 120x needs %.0f ms each second'%(t,t*1200))
     print(e[:5]); F[0]+=len(e); b.close(); print('FAILED %d'%F[0] if F[0] else 'ALL PASSED')

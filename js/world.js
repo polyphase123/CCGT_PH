@@ -23,12 +23,12 @@ function groundMap(W, D, z0) { // 2048 px over the whole terrain
   x.fillStyle = '#5f7a3b'; x.fillRect(0, 0, 2048, 2048);
   for (let i = 0; i < 1500; i++) { const a = rnd() * 2048, b = rnd() * 2048, r = 8 + rnd() * 50; x.fillStyle = `rgba(${rnd() < 0.5 ? '70,98,46' : '118,128,66'},${0.05 + rnd() * 0.09})`; x.beginPath(); x.ellipse(a, b, r, r * 0.6, rnd() * 3, 0, 7); x.fill(); }
   /* rice fields: rows of plots with raised edges */
-  x.save(); for (const [ax, az, nx, nz, ang] of [[-560, -430, 9, 8, 0.12], [300, -420, 10, 9, -0.08], [-190, -350, 11, 5, 0.03], [-660, -120, 9, 7, 0.05], [290, -130, 10, 7, -0.05]]) {
+  x.save(); for (const [ax, az, nx, nz, ang] of [[-560, -430, 9, 8, 0.12], [300, -420, 10, 9, -0.08], [-190, -350, 11, 5, 0.03], [-690, -120, 9, 7, 0.05], [290, -130, 10, 6, -0.05]]) {
     x.save(); x.translate(X(ax), Z(az)); x.scale(sx, sz); x.rotate(ang); let oz = 0;
     for (let j = 0; j < nz; j++) { const hh = 20 + rnd() * 14; let ox = 0; for (let i = 0; i < nx; i++) { const ww = 26 + rnd() * 22; x.fillStyle = FIELD[rnd() * FIELD.length | 0]; x.fillRect(ox, oz, ww - 2.2, hh - 2.2); ox += ww; } oz += hh; } x.restore(); } x.restore();
   /* graded gravel around the fence, sand along the coast */
   const g = (a, b, w, h, col, blur) => { x.save(); x.filter = `blur(${blur}px)`; x.fillStyle = col; x.fillRect(X(a), Z(b), w * sx, h * sz); x.restore(); };
-  g(-104, -98, 272, 178, '#85847a', 3); g(12, 78, 30, 104, '#85847a', 3); g(-1600, 172, 3300, 20, '#c0ae84', 3);
+  g(-104, -98, 272, 178, '#85847a', 3); g(-242, -126, 134, 234, '#85847a', 3); g(-226, 104, 100, 66, '#85847a', 3); g(194, 90, 84, 80, '#85847a', 3); g(-60, 78, 18, 104, '#85847a', 3); g(12, 78, 30, 104, '#85847a', 3); g(-1600, 172, 3300, 20, '#c0ae84', 3);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function terrain(v, S) {
@@ -55,7 +55,7 @@ function palm() {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * 0.3, 0.9, n.getZ(i) * 0.3); L.push([g, 0x6f9a3c, 0xa9c05a]); return merge(L);
 }
 function trees(v, S) {
-  const busy = (x, z) => (x > -118 && x < 178 && z > -106 && z < 86) || (Math.abs(x - CX) < 190 && z >= 82 && z < 183) || (Math.abs(x - 215) < 60 && Math.abs(z + 8) < 12);
+  const busy = (x, z) => (x > -246 && x < 178 && z > -126 && z < 86) || (x < -118 && x > -230 && z > 80 && z < 183) || (x > 190 && x < 284 && z > 86 && z < 183) || (Math.abs(x - CX) < 190 && z >= 82 && z < 183) || (Math.abs(x - 215) < 60 && Math.abs(z + 8) < 12);
   const put = (g, n, pick, s0, s1, side) => { const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.3, side: side || T.FrontSide }), n), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), c = new T.Color(), at = []; let i = 0; for (let t = 0; t < n * 40 && i < n; t++) { const [x, z] = pick(); if (busy(x, z)) continue; const k = s0 + rnd() * (s1 - s0); E.set((rnd() - 0.5) * 0.12, rnd() * 6.28, (rnd() - 0.5) * 0.12); M.compose(V(x, height(x, z) - 0.1, z), Q.setFromEuler(E), V(k, k * (0.9 + rnd() * 0.25), k)); m.setMatrixAt(i, M); const b = 0.8 + rnd() * 0.4; m.setColorAt(i, c.setRGB(b, b * (0.95 + rnd() * 0.1), b * 0.92)); at.push([x, z, k]); i++; } m.count = i; m.frustumCulled = false; S.add(m); return at; };
   const q = v.mob ? 0.45 : 1, at = [];
   at.push(...put(broad(), Math.round(1000 * q), () => { for (let i = 0; i < 12; i++) { const x = CX + (rnd() - 0.5) * 1300, z = 130 - rnd() * 800; if (fbm(x * 0.011 + 3, z * 0.011) > 0.5 - ss(10, 60, height(x, z)) * 0.16) return [x, z]; } return [900, -500]; }, 0.9, 1.9));

@@ -7,7 +7,18 @@ const SITE = { name: 'CCGT PH', unit: 'Unit 1', place: 'Batangas, Philippines', 
 
 /* id: name, maker, model or type, facts, what it does, the same in plain words, live values.
    Makers marked with a star are the ones published for the reference plant class. The rest are suitable real suppliers picked for this concept plant. */
+/* gas volume: 1 kg/s is about 4.46 million standard cubic feet a day */
+const mal = p => p.faults.mala ? 0 : p.s.mf * 4.46 * (1 - p.c.mix / 100), lng = p => p.faults.fsru ? 0 : p.s.mf * 4.46 * p.c.mix / 100;
 const EQ = {
+  SRITA: { n: 'Santa Rita power plant', mk: 'Siemens', real: 1, ty: 'Four single-shaft units, V84.3A gas turbines', ft: ['1,000 MW in total', 'Began running in 2000', 'The older F class next to this H class unit'], d: 'The first of the three neighbours. It was built to use Malampaya gas and can also burn liquid fuel.', e: 'The big brother. Four engines, each about 250 MW.', v: () => [['Rated', '1,000 MW'], ['Units', '4']] },
+  SLOR: { n: 'San Lorenzo power plant', mk: 'Siemens', real: 1, ty: 'Two single-shaft units, V84.3A gas turbines', ft: ['500 MW in total', 'Began running in 2002', 'In effect units 5 and 6 of Santa Rita'], d: 'Same machines as Santa Rita, with its own name and project company. It shares the jetty and tank farm.', e: 'Santa Rita had two more engines and gave them another name.', v: () => [['Rated', '500 MW'], ['Units', '2']] },
+  MALP: { n: 'Malampaya platform', mk: 'Prime Energy, operator', real: 1, ty: 'Shallow water platform off north-west Palawan', ft: ['504 km of pipe to Batangas', 'Drawn close so you can see it', 'Two new wells, Malampaya East-1 and Camago-3, joined in 2026'], d: 'Gathers gas from deep-water wells, dries it and sends it through the seabed pipeline.', e: 'A tap in the sea, with a very long hose.', v: p => [['Gas for this unit', f0(mal(p)) + ' MMscfd'], ['State', p.faults.mala ? 'Stopped' : 'Flowing']] },
+  MPIPE: { n: 'Malampaya pipeline', mk: 'Prime Energy, operator', real: 1, ty: 'Seabed gas pipeline', ft: ['504 km long'], d: 'Brings the gas ashore at Tabangao. The gas packed in the pipe works as a small store.', e: 'Even with the tap closed, a long hose keeps dripping for a while.', v: p => [['Gas for this unit', f0(mal(p)) + ' MMscfd']] },
+  MALO: { n: 'Malampaya onshore gas plant', mk: 'Prime Energy, operator', real: 1, ty: 'Gas treatment, Tabangao, Batangas City', ft: ['Takes out sulphur and liquids', 'Meters the gas to the power plants'], d: 'Cleans the gas to sales quality and sends it to the Batangas power plants.', e: 'It washes the gas before it goes to the stove.', v: p => [['Gas for this unit', f0(mal(p)) + ' MMscfd'], ['State', p.faults.mala ? 'Stopped' : 'Flowing']] },
+  FSRU: { n: 'FSRU BW Batangas', mk: 'BW LNG', real: 1, ty: 'Floating storage and regasification unit', ft: ['About 162,000 m³ of LNG at -162 °C', 'Up to about 5 million tonnes a year', 'At the First Gen LNG jetty since 2023, formerly BW Paris'], d: 'A ship that stores LNG, warms it with sea water and sends it ashore as gas.', e: 'A giant thermos that turns liquid gas back into gas.', v: p => [['Gas for this unit', f0(lng(p)) + ' MMscfd'], ['LNG used', f1(p.faults.fsru ? 0 : p.s.mf * p.c.mix / 100 * 3.6) + ' t/h'], ['State', p.faults.fsru ? 'Stopped' : 'Sending']] },
+  LNGC: { n: 'LNG carrier', mk: 'Hyundai Heavy Industries', ty: 'Membrane tanks, ship-to-ship transfer', ft: ['Refills the FSRU every few weeks'], d: 'Brings LNG from abroad and pumps it into the FSRU alongside.', e: 'The delivery truck, only it floats.', v: () => [['State', 'Alongside']] },
+  PHLNG: { n: 'PHLNG terminal', mk: 'AG&P, developer', real: 1, ty: 'Onshore regasification and storage', ft: ['First LNG terminal in the Philippines, 2023', 'Feeds the Ilijan side, not this unit'], d: 'Takes LNG from a storage ship and turns it to gas on land.', e: 'Same idea as the FSRU, but the warming is done on the beach.', v: () => [['Feeds', 'Ilijan']] },
+  ISH: { n: 'FSU Ish', mk: 'ADNOC L&S, operator', real: 1, ty: 'Floating storage unit, spherical tanks', ft: ['137,500 m³ of LNG'], d: 'Stores LNG only. The terminal on land turns it to gas.', e: 'A floating pantry. The cooking happens on shore.', v: () => [['Holds up to', '137,500 m³']] },
   FILT: { n: 'Inlet filter house', mk: 'Camfil', ty: 'Static, two stages', ft: ['About 600 kg/s of air at base load', 'Fine filter class F9'], d: 'Cleans the air before the compressor. Dirty filters cost pressure, and every millibar lost costs power.', e: 'The engine breathes about 500 cubic metres of air each second. This is its face mask.', v: p => [['Air flow', f0(p.o.W) + ' kg/s'], ['Filter pressure drop', f1(p.s.dpF) + ' mbar'], ['Air temperature', f1(p.o.Ti) + ' °C']] },
   GTC: { n: 'Gas turbine compressor', mk: 'Siemens Energy', star: 1, ty: 'SGT6-8000H, axial', ft: ['Pressure ratio about 20 to 1', 'Variable inlet guide vanes'], d: 'Squeezes the air to about 19 bar. It takes more than half of the power that the turbine section makes.', e: 'A bicycle pump with many fans in a row. Each row pushes the air a little tighter.', v: p => [['Pressure ratio', f1(p.s.PR)], ['Guide vanes', f0(p.s.igv) + ' % open'], ['Surge margin', f1(p.o.surgeM) + ' %'], ['Fouling', f0(p.s.foul * 100) + ' %']] },
   COMB: { n: 'Combustors', mk: 'Siemens Energy', star: 1, ty: 'Can-annular, dry low NOx', ft: ['Natural gas, 49 MJ/kg', 'NOx up to 25 ppm at base load'], d: 'Burns gas in the compressed air. Above about 45 percent load the gas and air are mixed first, so the flame stays cooler and makes less NOx.', e: 'A ring of gas stoves. Mixing the gas with air first gives a clean blue flame.', v: p => [['Fuel flow', f2(p.s.mf) + ' kg/s'], ['Flame', p.s.flame ? 'On' : 'Off'], ['Mode', !p.s.fuelOn ? 'Off' : p.o.premix ? 'Premix' : 'Diffusion'], ['NOx', f1(p.o.NOx) + ' ppm'], ['Humming', f0(p.s.hum) + ' mbar']] },
@@ -53,12 +64,25 @@ const EQ = {
 
 /* crew. All adults, same height. */
 const CREW = [
-  { id: 'franz', n: 'Engr. Franz', role: 'Operations manager', hat: 0xf4f4f0, vest: 0xd8571c, home: 'mcr', pay: 200 },
-  { id: 'jett', n: 'Engr. Jett', role: 'Gas turbine engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'gt', pay: 150 },
-  { id: 'aaron', n: 'Engr. Aaron', role: 'HRSG and steam engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'hrsg', pay: 145 },
-  { id: 'angel', n: 'Engr. Angel', role: 'Electrical engineer', hat: 0x2b62a0, vest: 0xc7d43a, home: 'gsu', pay: 150 },
-  { id: 'mark', n: 'Dr. Mark James', role: 'Performance and chemistry', hat: 0xffffff, vest: 0xe9edef, home: 'demi', pay: 180, coat: 1 },
-  { id: 'ak', n: 'Plant Manager AK', role: 'Plant manager', hat: 0xffffff, vest: 0x23477f, home: 'gate', pay: 200 },
+  { id: 'sharon', n: 'Sharon', role: 'Plant manager', hat: 0xffffff, vest: 0x23477f, home: 'gate', pay: 200, go: 'gate mcr gen demi' },
+  { id: 'franz', n: 'Engr. Franz', role: 'Operations manager', hat: 0xf4f4f0, vest: 0xd8571c, home: 'mcr', pay: 200, go: 'mcr gen gt gate' },
+  { id: 'francis', n: 'Francis', role: 'Electrical engineer', hat: 0x2b62a0, vest: 0xc7d43a, home: 'gsu', pay: 150, go: 'gsu yard gen cwp' },
+  { id: 'mario', n: 'Mario', role: 'HRSG engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'hrsg', pay: 150, go: 'hrsg fwp st cond' },
+  { id: 'jayson', n: 'Jayson', role: 'Gas turbine engineer', hat: 0xf2c230, vest: 0xd8571c, home: 'gt', pay: 150, go: 'gt lube gasy filt' },
+  { id: 'cha', n: 'Cha', role: 'Control room operator', hat: 0x3c7f5d, vest: 0xc7d43a, home: 'mcr', pay: 130, go: 'mcr gen st demi' },
+  { id: 'leizel', n: 'Leizel', role: 'Environmental officer', hat: 0x3c7f5d, vest: 0xe9edef, home: 'hrsg', pay: 125, go: 'hrsg ct demi gate' },
+  { id: 'rye', n: 'Rye', role: 'Shift engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'st', pay: 140, go: 'st gen mcr lube' },
+  { id: 'nikkel', n: 'Nikkel', role: 'Metallurgist', hat: 0xf4f4f0, vest: 0xc7d43a, home: 'st', pay: 135, go: 'st gt hrsg fwp' },
+  { id: 'kristelle', n: 'Kristelle', role: 'Market and trading', hat: 0xf4f4f0, vest: 0xe9edef, home: 'mcr', pay: 145, go: 'mcr gate gsu yard' },
+  { id: 'hazel', n: 'Hazel', role: 'Safety officer', hat: 0x3c7f5d, vest: 0xd8571c, home: 'gate', pay: 130, go: 'gate gt h2 gasy' },
+  { id: 'janine', n: 'Janine', role: 'Chemist', hat: 0xf4f4f0, vest: 0xe9edef, home: 'demi', pay: 125, go: 'demi hrsg ct cwp', coat: 1 },
+  { id: 'amiel', n: 'Amiel', role: 'Instrument technician', hat: 0xf2c230, vest: 0xc7d43a, home: 'gasy', pay: 115, go: 'gasy gt lube filt' },
+  { id: 'jm', n: 'JM', role: 'Mechanical technician', hat: 0xf2c230, vest: 0xd8571c, home: 'fwp', pay: 110, go: 'fwp st cond cwp' },
+  { id: 'chiara', n: 'Chiara', role: 'Planning engineer', hat: 0xf4f4f0, vest: 0xc7d43a, home: 'gate', pay: 130, go: 'gate mcr st gt' },
+  { id: 'mark', n: 'Mark', role: 'Performance engineer', hat: 0xffffff, vest: 0xe9edef, home: 'filt', pay: 160, go: 'filt gt ct demi', coat: 1 },
+  { id: 'tim', n: 'Tim', role: 'Cooling technician', hat: 0x2b62a0, vest: 0xd8571c, home: 'ct', pay: 110, go: 'ct cwp cond demi' },
+  { id: 'jr', n: 'JR', role: 'Switchyard technician', hat: 0x2b62a0, vest: 0xc7d43a, home: 'yard', pay: 115, go: 'yard gsu gen gate' },
+  { id: 'tonet', n: 'Tonet', role: 'Warehouse and logistics', hat: 0xf2c230, vest: 0xd8571c, home: 'gate', pay: 105, go: 'gate gasy h2 fwp' },
   /* field team: ordinary engineers who happen to share famous first names */
   { id: 'tony', n: 'Engr. Tony', role: 'Controls engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'gen', pay: 190, long: 0, go: 'gen mcr gt gsu' },
   { id: 'steve', n: 'Engr. Steve', role: 'Safety engineer', hat: 0x3c7f5d, vest: 0xd8571c, home: 'gate', pay: 160, long: 0, go: 'gate gasy h2 demi' },
@@ -73,11 +97,24 @@ const CREW = [
 ];
 const SAY = {
   franz: ['Net output first, coffee second.', 'If dispatch calls, tell them we are already ramping.', 'Watch the rotor stress, not the clock.', 'One more trip and I am filing leave.', 'The WESM price goes up at seven. So do we.', 'Nobody touches the vacuum breaker. Nobody.'],
-  jett: ['Exhaust spread looks good. All cans are happy.', 'Guide vanes are moving. She is breathing.', 'You hear that hum? That is the good hum.', 'Filters are due. Thank the trucks outside.', 'I can feel the third bearing in my boots.', 'Purge first. Always purge first.'],
-  aaron: ['Drum level is boring today. I love boring.', 'No HP drum here. Benson, my friend.', 'Tube leak? Listen for the hiss.', 'Pinch point is tight. Like my budget.', 'Stack is at a hundred. We are not wasting much.', 'Spray valve is shut. Steam is where it should be.'],
-  angel: ['Twelve o clock on the synchroscope. Not eleven, not one.', 'Grid is at sixty flat. Suspicious.', 'Transformer oil is warm, not hot.', 'Do not stand under the 230 kV line. Ever.', 'AVR is in auto. Leave it there.', 'I can hear the breaker spring charge.'],
-  mark: ['A cleaner compressor is cheaper than more gas.', 'Every five millibar of vacuum shows in the heat rate.', 'Humidity is killing the cooling tower today.', 'The conductivity is excellent. I framed the printout.', 'Two thirds of the power comes from one third of the shaft.', 'Heat rate never lies.'],
-  ak: ['How many megawatts right now?', 'Safety meeting at three. Bring your own pandesal.', 'Head office wants a graph that only goes up.', 'Good housekeeping saves lives.', 'I like it when the alarm page is empty.', 'Who parked in the crane bay?'],
+  sharon: ['How many megawatts right now?', 'I like it when the alarm page is empty.', 'Safety meeting at three. Bring pandesal.'],
+  francis: ['Twelve o clock on the synchroscope. Not eleven, not one.', 'Transformer oil is warm, not hot.', 'AVR is in auto. Leave it there.'],
+  mario: ['Drum level is boring today. I love boring.', 'I know every pipe here by name.', 'Tube leak? Listen for the hiss.'],
+  jayson: ['Purge first. Always purge first.', 'That is the good hum.', 'Exhaust spread looks good. All cans are happy.'],
+  cha: ['Screens are green. So am I, before coffee.', 'Dispatch on line two.', 'Do not lean on the trip button.'],
+  leizel: ['NOx is under the permit line.', 'Today the stack is as clean as my desk.', 'Who left this rag here?'],
+  rye: ['Rotor stress is low. Mine too.', 'Clutch is in. Lovely sound.', 'I will write that in the logbook.'],
+  nikkel: ['This casing has a story.', 'Creep is slow. So is my lunch line.', 'Good steel, good weld, good day.'],
+  kristelle: ['Price peaks at seven. Be ready.', 'Margin is positive. Smile.', 'LNG or Malampaya? Show me the price first.'],
+  hazel: ['Hard hat on, please.', 'No permit, no work.', 'Drink water. It is thirty degrees.'],
+  janine: ['Conductivity is excellent.', 'Silica is low. Everybody relax.', 'That bottle is a sample, not a drink.'],
+  amiel: ['One loose wire. Found it.', 'Zero and span are done.', 'This gauge tells the truth now.'],
+  jm: ['Pump sounds happy.', 'Who took my 24 millimetre spanner?', 'Alignment is within the line.'],
+  chiara: ['The outage plan has colours now.', 'Parts arrive Tuesday. Probably.', 'I put a buffer on the buffer.'],
+  mark: ['Heat rate never lies.', 'A cleaner compressor is cheaper than more gas.', 'Every millibar of vacuum shows in the heat rate.'],
+  tim: ['All eight fans are up.', 'Humid today. The tower hates it.', 'The basin level is fine.'],
+  jr: ['Do not stand under the 230 kV line. Ever.', 'Breaker spring is charged.', 'Sixty hertz flat. Suspicious.'],
+  tonet: ['Sign here. And here.', 'We have that part. Somewhere.', 'The LNG carrier is on time.'],
   tony: ['I rewired it. It works better now. Probably.', 'Who set this loop to manual?', 'Give me one hour and a clean signal.'],
   steve: ['Hard hat, glasses, vest. Then we talk.', 'Permit first. Work second.', 'I can do this round all day.'],
   natasha: ['That bearing will fail in May. I have the trend.', 'I saw the vibration before the alarm did.', 'Quiet machines hide things.'],
@@ -91,10 +128,10 @@ const SAY = {
 };
 /* field jobs: fix a fault by sending the right person to the right place */
 const JOBS = {
-  gasP: ['gasy', 'Switch to the standby gas regulator', 'jett'], flame: ['gt', 'Check the flame detectors and igniters', 'jett'], filter: ['filt', 'Change the pre-filters', 'jett'], fouling: ['gt', 'Clean the compressor inlet', 'jett'], igv: ['gt', 'Free the guide vane drive', 'jett'], burner: ['gt', 'Clear the blocked gas nozzle', 'jett'], humm: ['gt', 'Retune the pilot gas', 'jett'], bearing: ['lube', 'Clear the oil line to the bearing', 'jett'], unbal: ['gt', 'Check and rebalance the rotor', 'jett'], lubep: ['lube', 'Change over the oil pump', 'jett'],
-  fwp: ['fwp', 'Reset the feed pump and close its breaker', 'aaron'], ipv: ['hrsg', 'Open the IP drum valve by hand', 'aaron'], lpv: ['hrsg', 'Close the LP drum valve by hand', 'aaron'], leak: ['hrsg', 'Isolate the leaking tube row', 'aaron'], spray: ['hrsg', 'Free the attemperator valve', 'aaron'],
-  hpbp: ['st', 'Close the HP bypass by hand', 'aaron'], stv: ['st', 'Reset the valve hydraulics', 'aaron'], cwp: ['cwp', 'Restart the cooling water pump', 'angel'], vacuum: ['cond', 'Seal the leaking flange', 'aaron'], fans: ['ct', 'Reset the fan starters', 'angel'],
-  h2leak: ['h2', 'Close the leaking hydrogen valve', 'angel'], avr: ['gen', 'Switch to the second AVR channel', 'angel'], stator: ['gen', 'Repair the stator bar', 'angel'], line: ['yard', 'Reclose the line at the yard', 'angel'], unitloss: null, loadloss: null
+  gasP: ['gasy', 'Switch to the standby gas regulator', 'jayson'], flame: ['gt', 'Check the flame detectors and igniters', 'jayson'], filter: ['filt', 'Change the pre-filters', 'jayson'], fouling: ['gt', 'Clean the compressor inlet', 'jayson'], igv: ['gt', 'Free the guide vane drive', 'jayson'], burner: ['gt', 'Clear the blocked gas nozzle', 'jayson'], humm: ['gt', 'Retune the pilot gas', 'jayson'], bearing: ['lube', 'Clear the oil line to the bearing', 'jayson'], unbal: ['gt', 'Check and rebalance the rotor', 'jayson'], lubep: ['lube', 'Change over the oil pump', 'jayson'],
+  fwp: ['fwp', 'Reset the feed pump and close its breaker', 'mario'], ipv: ['hrsg', 'Open the IP drum valve by hand', 'mario'], lpv: ['hrsg', 'Close the LP drum valve by hand', 'mario'], leak: ['hrsg', 'Isolate the leaking tube row', 'mario'], spray: ['hrsg', 'Free the attemperator valve', 'mario'],
+  hpbp: ['st', 'Close the HP bypass by hand', 'mario'], stv: ['st', 'Reset the valve hydraulics', 'mario'], cwp: ['cwp', 'Restart the cooling water pump', 'francis'], vacuum: ['cond', 'Seal the leaking flange', 'mario'], fans: ['ct', 'Reset the fan starters', 'francis'],
+  h2leak: ['h2', 'Close the leaking hydrogen valve', 'francis'], avr: ['gen', 'Switch to the second AVR channel', 'francis'], stator: ['gen', 'Repair the stator bar', 'francis'], mala: null, fsru: null, line: ['yard', 'Reclose the line at the yard', 'francis'], unitloss: null, loadloss: null
 };
 
 /* guided exercises. ok(p, m) is polled; m is a scratch object for the step */
@@ -112,9 +149,11 @@ const EX = [
   { id: 'dirty', t: 'Find the lost megawatts', lv: 'Medium', min: 14, ic: 'base', arm: p => { p.s.foul = 0.42; }, why: 'Power is down. Find out why and fix it.', st: [
     { t: 'Look at the Performance page. Find the largest loss.', pg: 'perf', key: 1 }, { t: 'Wash the compressor.', pg: 'gt', ok: p => p.c.washing > 0 }, { t: 'Wait for the wash to finish and compare the output.', pg: 'perf', ok: p => p.s.foul < 0.1 && p.c.washing <= 0 }] },
   { id: 'cwp', t: 'Lose a cooling water pump', lv: 'Medium', min: 8, ic: 'base', arm: p => p.setFault('cwp', true), why: 'Keep the vacuum while a pump is out.', st: [
-    { t: 'Condenser pressure rises. Lower the load target to 280 MW or less.', pg: 'over', ok: p => p.c.loadSet <= 280 }, { t: 'Send Engr. Angel to restart the pump, on the Crew page.', pg: 'crew', ok: p => !p.faults.cwp }, { t: 'Check that condenser pressure falls below 130 mbar and nothing tripped.', pg: 'cool', ok: p => p.s.pC < 0.13 && !p.p.st }] },
+    { t: 'Condenser pressure rises. Lower the load target to 280 MW or less.', pg: 'over', ok: p => p.c.loadSet <= 280 }, { t: 'Send Francis to restart the pump, on the Crew page.', pg: 'crew', ok: p => !p.faults.cwp }, { t: 'Check that condenser pressure falls below 130 mbar and nothing tripped.', pg: 'cool', ok: p => p.s.pC < 0.13 && !p.p.st }] },
   { id: 'rej', t: 'Survive a grid collapse', lv: 'Hard', min: 7, ic: 'base', arm: p => p.startHaz('bo', 1), why: 'The grid goes away. Keep the unit alive on its own load.', st: [
     { t: 'The unit drops from full load to its own few megawatts. Check speed on the Generator page.', pg: 'gen', ok: p => p.hz && p.hz.dead && Math.abs(p.s.n - 3600) < 40 }, { t: 'Hold it for four minutes until voltage comes back.', pg: 'gen', ok: p => p.hz && !p.hz.dead && p.hz.t > 240 }, { t: 'Synchronise again. Auto sync does it for you.', pg: 'gen', ok: p => p.s.brk && p.live() }] },
+  { id: 'supply', t: 'Malampaya stops', lv: 'Medium', min: 6, ic: 'base', arm: p => p.setFault('mala', true), why: 'Switch to LNG before the gas pressure runs out.', st: [
+    { t: 'Three quarters of your gas is gone. Look at the gas pressure on the Gas supply page.', pg: 'gas', v: 'coast', key: 1 }, { t: 'Move the LNG share to 100 percent.', pg: 'gas', ok: p => p.c.mix >= 99 }, { t: 'Watch the pressure return above 33 bar with the unit still on the grid.', pg: 'gas', ok: p => p.s.pGas > 33 && p.s.brk }, { t: 'LNG costs more here. Compare the break-even price with the power price.', pg: 'market', key: 1 }] },
   { id: 'gas', t: 'Gas leak at the enclosure', lv: 'Hard', min: 5, ic: 'base', arm: p => p.startHaz('gl', 20), why: 'Act before the detectors do.', st: [
     { t: 'Press Emergency gas shutdown before gas reaches 40 % LEL.', pg: 'drill', ok: p => p.hz && p.hz.esd }, { t: 'Watch the gas clear and the shaft coast down.', pg: 'prot', ok: p => p.hz && (p.hz.over || p.hz.gas < 5) && p.p.gt }] },
   { id: 'cold', t: 'Cold start and rotor stress', lv: 'Hard', min: 117, ic: 'cold', why: 'A thick cold rotor sets the pace.', st: [
@@ -122,7 +161,8 @@ const EX = [
 ];
 
 const WORDS = [
-  ['Combined cycle', 'A gas turbine and a steam turbine that share one fuel. The steam is made with exhaust heat.'], ['HRSG', 'Heat recovery steam generator. A boiler with no burner of its own.'], ['Single shaft', 'Both turbines drive one generator on one line of shafts.'], ['IGV', 'Inlet guide vanes. They set how much air the compressor takes.'], ['TAT', 'Turbine exhaust temperature.'], ['Base load', 'The highest output the exhaust temperature limit allows.'], ['Premix', 'Gas and air mixed before the flame, for low NOx.'], ['Purge', 'Blowing air through the HRSG before ignition.'], ['Bypass', 'Path for steam around the steam turbine.'], ['Reheat', 'Steam goes back to the HRSG after the HP turbine.'], ['Benson', 'Once-through evaporator without a drum.'], ['Pinch point', 'The smallest temperature gap between gas and boiling water.'], ['Vacuum', 'Low pressure in the condenser. Lower is better.'], ['Wet bulb', 'The lowest temperature evaporation can reach.'], ['Heat rate', 'Fuel energy used for each kWh. Lower is better.'], ['Droop', 'The unit adds power when frequency falls and cuts it when frequency rises.'], ['AVR', 'Automatic voltage regulator.'], ['Mvar', 'Reactive power. It holds up voltage but does no work.'], ['Load rejection', 'Sudden loss of the grid at load.'], ['House load', 'Power the plant uses itself.'], ['Rotor stress', 'Strain in the steam turbine rotor from uneven heating.'], ['First-out', 'The first cause in a chain of trips.'], ['LEL', 'Lower explosive limit of gas in air.'], ['WESM', 'Wholesale Electricity Spot Market.'], ['EOH', 'Equivalent operating hours. Starts and trips count as extra wear.'], ['Spark spread', 'Power price minus the cost of the gas to make it.']
+  ['GAT price', 'Gas Auction Threshold. The highest bid the ERC allows, without fuel.'], ['GAP', 'Gas Auction Price. The winning bid.'], ['MMSA', 'Mid-Merit Settlement Amount. Energy times auction price plus fuel cost.'], ['JKM', 'Japan Korea Marker, the Asian spot price of LNG.'], ['Mid-merit', 'Plants that run part of the day, between baseload and peakers.'],
+  ['Combined cycle', 'A gas turbine and a steam turbine that share one fuel. The steam is made with exhaust heat.'], ['FSRU', 'Floating storage and regasification unit. A ship that stores LNG and sends out gas.'], ['LNG', 'Liquefied natural gas, at about -162 °C.'], ['MMscfd', 'Million standard cubic feet of gas a day.'], ['HRSG', 'Heat recovery steam generator. A boiler with no burner of its own.'], ['Single shaft', 'Both turbines drive one generator on one line of shafts.'], ['IGV', 'Inlet guide vanes. They set how much air the compressor takes.'], ['TAT', 'Turbine exhaust temperature.'], ['Base load', 'The highest output the exhaust temperature limit allows.'], ['Premix', 'Gas and air mixed before the flame, for low NOx.'], ['Purge', 'Blowing air through the HRSG before ignition.'], ['Bypass', 'Path for steam around the steam turbine.'], ['Reheat', 'Steam goes back to the HRSG after the HP turbine.'], ['Benson', 'Once-through evaporator without a drum.'], ['Pinch point', 'The smallest temperature gap between gas and boiling water.'], ['Vacuum', 'Low pressure in the condenser. Lower is better.'], ['Wet bulb', 'The lowest temperature evaporation can reach.'], ['Heat rate', 'Fuel energy used for each kWh. Lower is better.'], ['Droop', 'The unit adds power when frequency falls and cuts it when frequency rises.'], ['AVR', 'Automatic voltage regulator.'], ['Mvar', 'Reactive power. It holds up voltage but does no work.'], ['Load rejection', 'Sudden loss of the grid at load.'], ['House load', 'Power the plant uses itself.'], ['Rotor stress', 'Strain in the steam turbine rotor from uneven heating.'], ['First-out', 'The first cause in a chain of trips.'], ['LEL', 'Lower explosive limit of gas in air.'], ['WESM', 'Wholesale Electricity Spot Market.'], ['EOH', 'Equivalent operating hours. Starts and trips count as extra wear.'], ['Spark spread', 'Power price minus the cost of the gas to make it.']
 ];
 
 const SRC = [
@@ -131,9 +171,18 @@ const SRC = [
   ['NS Energy, San Gabriel combined-cycle plant', 'https://www.nsenergybusiness.com/?p=44514', 'Machine types used in a plant of this class in Batangas'],
   ['POWER, NEM supplies HRSG behind Siemens H-class', 'https://www.powermag.com/press-releases/nem-supplies-first-hrsg-behind-siemens-h-class-gas-turbine', 'Three-pressure reheat Benson HRSG'],
   ['Siemens Energy, Benson HRSG reference list', 'https://assets.siemens-energy.com/dam/2c247962-8cb6-40b1-ada4-b05900873e69/references-bensonhrsg-230526-pdf_Original%20file.pdf', 'HP steam 160 bar and 585 °C'],
+  ['Modern Power Systems, Santa Rita', 'https://modernpowersystems.com/?p=718', 'Four V84.3A single-shaft units'],
+  ['NS Energy, San Lorenzo', 'https://www.nsenergybusiness.com/?p=114275', 'San Lorenzo as units 5 and 6 of Santa Rita'],
+  ['Power Philippines, Batangas gas plants', 'https://powerphilippines.com/?p=23983', 'Ratings and owners in 2025'],
+  ['Power Engineering, San Lorenzo opening', 'https://www.power-eng.com/gas/president-to-open-philippine-power-plant/', 'Malampaya pipeline, 504 km'],
+  ['World Oil, Malampaya Phase 4', 'https://worldoil.com/news/2026/11/5/malampaya-phase-4-achieves-first-gas-from-two-deepwater-wells-offshore-phillippines/', 'New wells, November 2026'],
+  ['Global Energy Monitor, FGEN Batangas FSRU', 'https://www.gem.wiki/FGEN_Batangas_FSRU_Terminal', 'FSRU terminal'],
+  ['Global Energy Monitor, Philippines LNG', 'https://gem.wiki/Philippines_LNG_Terminal', 'PHLNG terminal and FSU Ish'],
+  ['ERC Resolutions No. 38 and 40, series of 2026, in DOE NGA Advisory No. 5', 'https://doe.gov.ph', 'GAT prices, reference parameters, fuel benchmark, settlement'],
+  ['ERC Case No. 2026-025 RM, draft posted 11 December 2026', 'https://www.erc.gov.ph', 'Proposed heat rate and logistics caps'],
   ['IAPWS-IF97', 'http://www.iapws.org/relguide/IF97-Rev.html', 'Boiling pressure and temperature of water']
 ];
 
-root.DATA = { SITE, EQ, CREW, SAY, JOBS, EX, WORDS, SRC, f0, f1, f2 };
+root.DATA = { mal, lng, SITE, EQ, CREW, SAY, JOBS, EX, WORDS, SRC, f0, f1, f2 };
 if (typeof module !== 'undefined') module.exports = root.DATA;
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -56,7 +56,7 @@ const PF = {
 const ALARMS = [
   ['gtt', 1, 'Gas turbine trip', p => p.p.gt], ['stt', 1, 'Steam turbine trip', p => p.p.st], ['gent', 1, 'Generator trip', p => p.p.gen],
   ['tatH', 1, 'Exhaust temperature high', p => p.s.TAT > 648], ['spr', 2, 'Exhaust temperature spread high', p => p.o.spread > 40], ['vibH', 2, 'GT vibration high', p => p.s.vib > 9.3], ['brgH', 2, 'Bearing temperature high', p => p.s.brg > 105],
-  ['lubeL', 1, 'Lube oil pressure low', p => p.s.lube < 1.6 && p.s.n > 200], ['gasL', 1, 'Fuel gas pressure low', p => p.s.pGas < 29], ['humH', 2, 'Combustion dynamics high', p => p.s.hum > 35], ['srg', 1, 'Surge margin low', p => p.o.surgeM < 7 && p.s.n > 3000 && p.s.fuelOn],
+  ['lubeL', 1, 'Lube oil pressure low', p => p.s.lube < 1.6 && p.s.n > 200], ['gasL', 1, 'Fuel gas pressure low', p => p.s.pGas < 29], ['supM', 1, 'Malampaya supply lost', p => p.faults.mala], ['supF', 1, 'LNG supply lost', p => p.faults.fsru], ['humH', 2, 'Combustion dynamics high', p => p.s.hum > 35], ['srg', 1, 'Surge margin low', p => p.o.surgeM < 7 && p.s.n > 3000 && p.s.fuelOn],
   ['filt', 3, 'Inlet filter pressure drop high', p => p.s.dpF > 14], ['igvF', 2, 'Guide vanes do not follow', p => p.faults.igv], ['lubeB', 2, 'Main lube oil pump off, standby running', p => p.faults.lubep], ['cwpF', 1, 'Cooling water pump tripped', p => p.faults.cwp], ['fanF', 2, 'Cooling tower fans stopped', p => p.faults.fans], ['airF', 2, 'Air in the condenser high', p => p.s.air > 0.3 && p.s.cwOn], ['foul', 3, 'Compressor fouled, wash advised', p => p.s.foul > 0.35], ['nox', 2, 'NOx above permit', p => p.o.NOx > 25 && p.s.brk && p.o.gtLoad > 0.5 && p.s.fuelOn], ['co', 3, 'CO high at low load', p => p.s.fuelOn && p.s.brk && p.o.CO > 100],
   ['hpL', 1, 'HP evaporator water low', p => p.s.lHP < 25], ['ipL', 1, 'IP drum level low', p => p.s.lIP < 28], ['ipH', 2, 'IP drum level high', p => p.s.lIP > 74], ['lpL', 1, 'LP drum level low', p => p.s.lLP < 28], ['lpH', 2, 'LP drum level high', p => p.s.lLP > 74],
   ['hpTh', 2, 'HP steam temperature high', p => p.s.Ths > 596], ['byp', 3, 'HP bypass open', p => p.s.bHP > 0.05], ['strs', 2, 'ST rotor stress high', p => Math.abs(p.o.stress) > 100 && p.s.stOn], ['clu', 3, 'ST clutch disengaged on load', p => p.s.brk && !p.s.clutch && p.o.gtLoad > 0.6],
@@ -68,6 +68,7 @@ const ALARMS = [
 
 /* ---------- faults the instructor can start ---------- */
 const FAULTS = {
+  mala: ['Malampaya gas stops', 'Gas supply'], fsru: ['FSRU stops sending gas', 'Gas supply'],
   gasP: ['Gas supply pressure falls', 'Gas turbine'], flame: ['Flame out', 'Gas turbine'], filter: ['Inlet filters clog', 'Gas turbine'], fouling: ['Compressor fouling', 'Gas turbine'], igv: ['Inlet guide vanes stick', 'Gas turbine'], burner: ['Burner nozzle blocks', 'Gas turbine'], humm: ['Combustor humming', 'Gas turbine'], bearing: ['Bearing overheats', 'Gas turbine'], unbal: ['Rotor vibration', 'Gas turbine'], lubep: ['Main lube oil pump trips', 'Gas turbine'],
   fwp: ['Running feed pump trips', 'HRSG'], ipv: ['IP drum valve fails shut', 'HRSG'], lpv: ['LP drum valve fails open', 'HRSG'], leak: ['HRSG tube leak', 'HRSG'], spray: ['HP attemperator fails', 'HRSG'],
   hpbp: ['HP bypass sticks open', 'Steam turbine'], stv: ['ST control valve closes', 'Steam turbine'], cwp: ['One cooling water pump trips', 'Cooling'], vacuum: ['Air leaks into the condenser', 'Cooling'], fans: ['Cooling tower fans stop', 'Cooling'],
@@ -91,7 +92,7 @@ class Plant {
   blank() {
     this.faults = {}; this.alarms = []; this.log = []; this.hist = []; this.histT = -99; this.first = null; this.hz = null; this.tim = {}; this.det = {};
     this.p = { gt: false, st: false, gen: false, why: '' };
-    this.c = { unit: true, loadSet: 400, ramp: 20, droop: true, igvMan: null, stAuto: true, avr: true, vset: 1, qset: 0, autoSync: false, cwp: [true, true], vacp: [true, false], fwp: [true, false], fans: 8, tod: 14, sprayAuto: true, bypMan: null, gasPrice: 640, seqStop: false, purgeCredit: false, washing: 0, eva: false };
+    this.c = { unit: true, loadSet: 400, ramp: 20, droop: true, igvMan: null, stAuto: true, avr: true, vset: 1, qset: 0, autoSync: false, cwp: [true, true], vacp: [true, false], fwp: [true, false], fans: 8, tod: 14, sprayAuto: true, bypMan: null, gasPrice: 640, mix: 25, pMal: 600, pLng: 760, seqStop: false, purgeCredit: false, washing: 0, eva: false };
     this.s = { t: 0, n: 0, ns: 0, clutch: false, sfc: false, fuelOn: false, flame: false, mf: 0, igv: 0, PR: 1, TAT: this.Ta, T3: this.Ta, uL: 0, uT: 1, uN: 0, sp: 0, purge: 0, purged: false, gtState: 'off',
       vib: 0.5, brg: 45, lube: 2.4, pGas: 34, hum: 8, foul: 0.08, dpF: 6, fireDet: 0, esv: false, tcBias: 0,
       TsHP: 60, TsIP: 60, TsLP: 60, pHP: 1, pIP: 1, pLP: 1, lHP: 50, lIP: 50, lLP: 50, mIP: 50, mLP: 50, swIP: 0, Ths: 60, Trh: 60, TsLPs: 60, WfHP: 0, WfIP: 0, WfLP: 0, leak: 0, bHP: 0, bIP: 0, bLP: 0, fgT: 60, iIP: 0, iLP: 0, iHP: 0,
@@ -153,7 +154,7 @@ class Plant {
     this.hazard(dt); this.grid(dt); if (this.seq.on && !this.quiet) this.sequence(dt);
     s.ac = this.live() || s.brk; const Tk = this.Ta + K0;
     /* ----- gas turbine ----- */
-    s.pGas = lag(s.pGas, F.gasP ? 23 : 34, F.gasP ? 170 : 8, dt); const dirty = F.filter ? 26 : 6; s.dpF = lag(s.dpF, dirty * (0.35 + 0.65 * o.W / 600), 90, dt); s.foul = cl(s.foul + dt * (F.fouling ? 1 / 700 : 1 / 2.6e6), 0, F.fouling ? 0.9 : 0.6); if (c.washing > 0) { c.washing -= dt; s.foul = Math.max(0.04, s.foul - dt / 900); s.demi -= dt * 0.012; if (c.washing <= 0) this.evt('Compressor wash finished'); }
+    const gs = o.supply = (F.mala ? 0 : 1 - c.mix / 100) + (F.fsru ? 0 : c.mix / 100), shortG = gs < 0.97 && s.mf > 0.2; s.pGas = lag(s.pGas, F.gasP || shortG ? 23 - (shortG ? 4 : 0) : 34, F.gasP ? 170 : shortG ? 420 / Math.max(0.25, 1 - gs) : 30, dt); const dirty = F.filter ? 26 : 6; s.dpF = lag(s.dpF, dirty * (0.35 + 0.65 * o.W / 600), 90, dt); s.foul = cl(s.foul + dt * (F.fouling ? 1 / 700 : 1 / 2.6e6), 0, F.fouling ? 0.9 : 0.6); if (c.washing > 0) { c.washing -= dt; s.foul = Math.max(0.04, s.foul - dt / 900); s.demi -= dt * 0.012; if (c.washing <= 0) this.evt('Compressor wash finished'); }
     const eva = c.eva && s.fuelOn ? (this.Ta - wetBulb(this.Ta, this.RH)) * 0.85 : 0, Ti = Tk - eva; o.Ti = Ti - K0; if (eva) s.demi -= dt * 0.0006 * eva;
     const x = s.n / K.rpm, G = 0.56 + 0.44 * Math.pow(s.igv / 100, 0.9), W = o.W = Math.max(0.01, K.W0 * (this.pa / 1.013) * (1 - s.dpF / 1000) * Math.pow(288.15 / Ti, 1.12) * G * Math.pow(x, 1.12) * (1 - 0.07 * s.foul)), Wg = o.Wg = W + s.mf;
     const T2 = Ti * (1 + (Math.pow(s.PR, 0.2857) - 1) / (K.etaC * (1 - 0.035 * s.foul))), Qf = s.flame ? s.mf * K.LHV * 0.985 : 0, T3 = T2 + Qf / (Wg * 1.2), phi = Wg * Math.sqrt(T3) / (W30 * Math.sqrt(T30)) * (1.013 / this.pa); s.PR = lag(s.PR, Math.sqrt(1 + (K.PR0 * K.PR0 - 1) * phi * phi), 0.4, dt); s.T3 = T3 - K0;
@@ -285,7 +286,7 @@ class Plant {
     if (z.k === 'bo') { if (z.t < 4) s.dist = -3600 * z.t / 4; else if (!z.dead && z.t < 240) { z.dead = true; s.dist = 0; say('Grid collapsed. Unit on its own load'); if (s.brk) { s.sp = 14; } } else if (z.dead && z.t > 240) { z.dead = false; s.f = 60; say('Grid voltage is back'); if (s.brk) { s.brk = false; this.evt('Breaker opened for resynchronising'); } } if (z.dead && s.brk) z.held = (z.held || 0) + dt; }
     if (z.t > HAZ[z.k].d) { z.over = true; s.fireDet = 0; s.tie = !this.faults.line; z.shake = z.wind = z.fire = z.gas = 0; if (z.k === 'bo') z.ok = (z.held || 0) > 150; this.evt(HAZ[z.k].name + ' drill ended'); }
   }
-  record() { const s = this.s, o = this.o; this.hist.push({ t: s.t, mw: o.Pe, gt: o.Pgt, st: o.Pst, tat: s.TAT, igv: s.igv, mf: s.mf, n: s.n, ns: s.ns, hp: s.pHP, ip: s.pIP, lp: s.pLP, ths: s.Ths, rot: s.Trot, strs: o.stress, pc: s.pC * 1000, f: s.f, eta: o.eta, nox: o.NOx, co: o.CO, lh: s.lHP, li: s.lIP, ll: s.lLP, q: s.Q, vib: s.vib, stk: o.Tstack, sp: s.sp, pr: o.price }); if (this.hist.length > 5400) this.hist = this.hist.filter((_, i) => i % 2 === 0 || i > 3600); }
+  record() { const s = this.s, o = this.o; this.hist.push({ t: s.t, mw: o.Pe, gt: o.Pgt, st: o.Pst, tat: s.TAT, igv: s.igv, mf: s.mf, n: s.n, ns: s.ns, hp: s.pHP, ip: s.pIP, lp: s.pLP, ths: s.Ths, rot: s.Trot, strs: o.stress, pc: s.pC * 1000, f: s.f, eta: o.eta, nox: o.NOx, co: o.CO, lh: s.lHP, li: s.lIP, ll: s.lLP, q: s.Q, vib: s.vib, stk: o.Tstack, sp: s.sp, pr: o.price, hr: o.HR }); if (this.hist.length > 5400) this.hist = this.hist.filter((_, i) => i % 2 === 0 || i > 3600); }
 }
 
 /* sequencer steps. go() returns true when done, a text while waiting */

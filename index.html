@@ -13,15 +13,16 @@
 <meta property="og:image" content="https://polyphase123.github.io/CCGT_PH/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316242b'/%3E%3Cpath d='M5 11v10l9-3v-4zM16 14v4l11 5V9z' fill='%23e6b820'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=aba56ec1">
+<link rel="stylesheet" href="css/style.css?v=1297885c">
 </head>
 <body>
 <header id="top">
-  <div class="brand"><b>CCGT PH</b><span>Unit 1, Batangas</span></div>
-  <button type="button" id="status" data-a="go:over" data-i="status"></button>
+  <div class="brand"><b>CCGT PH</b><span>San Gabriel type, Batangas</span></div>
+  <button type="button" id="status" data-a="go:over" data-i="status"><span id="stt"></span><small id="hrs"></small></button>
   <div class="mw" data-i="v.net" tabindex="0"><b id="mw">0</b><i>MW net</i></div>
   <div class="ks">
     <div data-i="v.freq" tabindex="0"><span>Grid</span><b id="kf"></b><i>Hz</i></div>
+    <div class="hr" data-i="v.hr" tabindex="0"><span>Heat rate</span><b id="kh"></b><i>kJ/kWh</i></div>
     <div data-i="v.eta" tabindex="0"><span>Efficiency</span><b id="ke"></b><i>%</i></div>
     <div data-i="v.pc" tabindex="0"><span>Vacuum</span><b id="kv"></b><i>mbar</i></div>
     <div data-i="v.n" tabindex="0"><span>Speed</span><b id="kn"></b><i>rpm</i></div>
@@ -50,10 +51,10 @@
     <div class="ch">
       <button type="button" data-a="begin:look" data-i="start0"><b>Look around</b><span>It is running at base load</span></button>
       <button type="button" data-a="begin:start" data-i="start0"><b>Start it up</b><span>From stopped to 400 MW, with a coach</span></button>
-      <button type="button" data-a="begin:train" data-i="start0"><b>Learn step by step</b><span>Ten exercises, easy to hard</span></button>
+      <button type="button" data-a="begin:train" data-i="start0"><b>Learn step by step</b><span>Eleven exercises, easy to hard</span></button>
       <button type="button" data-a="begin:shift" data-i="start0"><b>Play a shift</b><span>Nine minutes, faults included</span></button>
     </div>
-    <p class="by">Developed by Engr. Franz Xyrlo Tobias, PEE. An independent concept plant for learning. Not made or approved by Siemens Energy.</p>
+    <p class="by">Developed by Engr. Franz Xyrlo Tobias, PEE. Modelled on the San Gabriel type of unit, with Santa Rita, San Lorenzo, the FSRU and Malampaya around it. An independent concept plant for learning. Not made or approved by Siemens Energy.</p>
   </section>
 </main>
 <aside id="panel" aria-label="Page">
@@ -62,17 +63,19 @@
 </aside>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden><div><h2 id="askT"></h2><p></p><div class="row"><button type="button" class="b" id="askN">Cancel</button><button type="button" class="b go" id="askY">Yes</button></div></div></div>
 <script src="vendor/three.min.js"></script>
-<script src="js/model.js?v=aba56ec1"></script>
-<script src="js/data.js?v=aba56ec1"></script>
-<script src="js/game.js?v=aba56ec1"></script>
-<script src="js/sound.js?v=aba56ec1"></script>
-<script src="js/realism.js?v=aba56ec1"></script>
-<script src="js/world.js?v=aba56ec1"></script>
-<script src="js/screens.js?v=aba56ec1"></script>
-<script src="js/crew.js?v=aba56ec1"></script>
-<script src="js/room.js?v=aba56ec1"></script>
-<script src="js/plant3d.js?v=aba56ec1"></script>
-<script src="js/info.js?v=aba56ec1"></script>
-<script src="js/ui.js?v=aba56ec1"></script>
+<script src="js/model.js?v=1297885c"></script>
+<script src="js/data.js?v=1297885c"></script>
+<script src="js/game.js?v=1297885c"></script>
+<script src="js/midmerit.js?v=1297885c"></script>
+<script src="js/sound.js?v=1297885c"></script>
+<script src="js/realism.js?v=1297885c"></script>
+<script src="js/world.js?v=1297885c"></script>
+<script src="js/screens.js?v=1297885c"></script>
+<script src="js/crew.js?v=1297885c"></script>
+<script src="js/coast.js"></script>
+<script src="js/room.js?v=1297885c"></script>
+<script src="js/plant3d.js?v=1297885c"></script>
+<script src="js/info.js?v=1297885c"></script>
+<script src="js/ui.js?v=1297885c"></script>
 </body>
 </html>
