@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CCGT PH: run a combined-cycle power plant</title>
+<meta name="description" content="Run a Siemens H-class combined-cycle gas power plant in your browser. Live physics, 3D plant, control room, faults, drills and a shift to play. Free, made in the Philippines.">
+<meta name="theme-color" content="#16242b">
+<meta property="og:title" content="CCGT PH: run a combined-cycle power plant">
+<meta property="og:description" content="Live physics, a 3D plant you can walk through, a control room, faults, drills and a shift to play.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://polyphase123.github.io/CCGT_PH/">
+<meta property="og:image" content="https://polyphase123.github.io/CCGT_PH/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316242b'/%3E%3Cpath d='M5 11v10l9-3v-4zM16 14v4l11 5V9z' fill='%23e6b820'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=e17a9259">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><b>CCGT PH</b><span>Unit 1, Batangas</span></div>
+  <button type="button" id="status" data-a="go:over" data-i="status"></button>
+  <div class="mw" data-i="v.net" tabindex="0"><b id="mw">0</b><i>MW net</i></div>
+  <div class="ks">
+    <div data-i="v.freq" tabindex="0"><span>Grid</span><b id="kf"></b><i>Hz</i></div>
+    <div data-i="v.eta" tabindex="0"><span>Efficiency</span><b id="ke"></b><i>%</i></div>
+    <div data-i="v.pc" tabindex="0"><span>Vacuum</span><b id="kv"></b><i>mbar</i></div>
+    <div data-i="v.n" tabindex="0"><span>Speed</span><b id="kn"></b><i>rpm</i></div>
+    <div data-i="tod" tabindex="0"><span>Time</span><b id="kt"></b><i id="ks"></i></div>
+  </div>
+  <div class="ctl"><button type="button" class="b" id="pause" data-a="pause" data-i="pause">Pause</button><div id="rates" class="seg" role="group" aria-label="Time factor"></div><span id="kr"></span></div>
+  <div class="ctl r"><button type="button" class="b" id="im" data-a="infomode" data-i="infomode" aria-pressed="false">Explain</button><button type="button" class="b" id="snd" data-a="sound" data-i="sound" aria-pressed="false">Sound off</button><button type="button" class="b" id="wide" data-a="wide" data-i="wide" aria-pressed="false">Wider page</button></div>
+</header>
+<nav id="nav" aria-label="Pages"></nav>
+<main id="stage">
+  <div id="lbs"></div>
+  <button type="button" id="abar" data-a="go:alarm" data-i="abar" hidden></button>
+  <div id="hud" hidden></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="tip" hidden></div>
+  <div id="coach" hidden></div>
+  <div id="stick" hidden aria-hidden="true"><i></i></div>
+  <button type="button" class="b go" id="fix" data-a="fixit" data-i="fixit" hidden>Fix it</button>
+  <button type="button" class="b" id="unwalk" data-a="stopwalk" data-i="stopwalk" hidden>Stop walking</button>
+  <div id="bar"><div id="views" role="group" aria-label="Views"></div><div id="tog" role="group" aria-label="3D options"></div></div>
+  <p id="no3d" hidden>This browser could not start the 3D view. All pages still work.</p>
+  <div id="load">Building the plant</div>
+  <section id="begin" aria-label="Choose how to begin">
+    <h1>Run a combined-cycle power plant</h1>
+    <p>One gas turbine, one steam turbine, one shaft. About 400 MW for Luzon from gas and its own exhaust heat.</p>
+    <div class="ch">
+      <button type="button" data-a="begin:look" data-i="start0"><b>Look around</b><span>It is running at base load</span></button>
+      <button type="button" data-a="begin:start" data-i="start0"><b>Start it up</b><span>From stopped to 400 MW, with a coach</span></button>
+      <button type="button" data-a="begin:train" data-i="start0"><b>Learn step by step</b><span>Ten exercises, easy to hard</span></button>
+      <button type="button" data-a="begin:shift" data-i="start0"><b>Play a shift</b><span>Nine minutes, faults included</span></button>
+    </div>
+    <p class="by">Developed by Engr. Franz Xyrlo Tobias, PEE. An independent concept plant for learning. Not made or approved by Siemens Energy.</p>
+  </section>
+</main>
+<aside id="panel" aria-label="Page">
+  <div id="ph"><button type="button" class="b" id="back" data-a="back" data-i="back" hidden>Back</button><h2 id="pt"></h2></div>
+  <div id="pb"></div>
+</aside>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden><div><h2 id="askT"></h2><p></p><div class="row"><button type="button" class="b" id="askN">Cancel</button><button type="button" class="b go" id="askY">Yes</button></div></div></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/model.js?v=e17a9259"></script>
+<script src="js/data.js?v=e17a9259"></script>
+<script src="js/game.js?v=e17a9259"></script>
+<script src="js/sound.js?v=e17a9259"></script>
+<script src="js/realism.js?v=e17a9259"></script>
+<script src="js/world.js?v=e17a9259"></script>
+<script src="js/screens.js?v=e17a9259"></script>
+<script src="js/crew.js?v=e17a9259"></script>
+<script src="js/room.js?v=e17a9259"></script>
+<script src="js/plant3d.js?v=e17a9259"></script>
+<script src="js/info.js?v=e17a9259"></script>
+<script src="js/ui.js?v=e17a9259"></script>
+</body>
+</html>

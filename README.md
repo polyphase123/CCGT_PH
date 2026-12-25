@@ -1,0 +1,47 @@
+# CCGT PH
+
+Run a combined-cycle gas power plant in your browser: https://polyphase123.github.io/CCGT_PH/
+
+One gas turbine, one steam turbine, one shaft, about 390 MW net at 30 °C. A concept plant in Batangas, Philippines, of the Siemens SCC6-8000H single-shaft type.
+
+Developed by Engr. Franz Xyrlo Tobias, PEE.
+
+## What you can do
+
+- Start, load, trip and stop the unit, by sequencer or by hand.
+- Look inside the machines in 3D and follow air, gas, steam and water.
+- Sit in the control room. The screens show live data and the push buttons work.
+- Start 26 faults and 5 emergencies, then send the crew or walk there yourself.
+- Follow 10 exercises, or play a three-hour shift in about nine minutes.
+- Point at any value or button to read what it means, also in plain words.
+
+It works on laptops, tablets and phones. Nothing to install. Your save stays in your browser.
+
+## Run it on your computer
+
+Download the folder and open `index.html`.
+
+## The model
+
+Real-time physics in `js/model.js`: gas turbine, three-pressure reheat HRSG, steam turbine with clutch, condenser, cooling tower, generator, Luzon grid, controls and 30 protection channels. Saturated steam follows IAPWS-IF97. Other steam properties are fits.
+
+| At 15 °C | Published by Siemens Energy | This model |
+|---|---|---|
+| Gas turbine | 296 MW | 299 MW |
+| Plant net | 440 MW | 439 MW |
+| Net efficiency | above 60 % | 60.4 % |
+| Hot start | 30 min | 28 min |
+
+The model is simplified. Trip limits and sequence steps are typical values, not the maker's settings. Prices and salaries are invented. Sources and limits are on the Guide page.
+
+## Tests
+
+    node tests/physics.js
+
+`tests/ui.py` and `tests/walk.py` need Python and Playwright.
+
+## Notes
+
+This is an independent project for learning. It is not made, approved or sponsored by Siemens Energy or any plant owner. Company names and product names belong to their owners. Do not use it to operate or design real equipment.
+
+Uses [three.js](https://threejs.org) (MIT) and IBM Plex (SIL OFL). Licences are in `vendor/`.
