@@ -2,7 +2,7 @@
 
 Run a combined-cycle gas power plant in your browser: https://polyphase123.github.io/CCGT_PH/
 
-One gas turbine, one steam turbine, one shaft, about 390 MW net at 30 °C. A concept plant in Batangas, Philippines, of the Siemens SCC6-8000H single-shaft type. The nearest real plant is San Gabriel. The heat rate is shown live.
+One gas turbine, one steam turbine, one shaft, about 390 MW net at 30 °C. A concept plant in Batangas, Philippines, with the site plan of Santa Rita and one unit of the newer Siemens SCC6-8000H type. The heat rate is shown live.
 
 Developed by Engr. Franz Xyrlo Tobias, PEE.
 
@@ -11,7 +11,7 @@ Developed by Engr. Franz Xyrlo Tobias, PEE.
 - Start, load, trip and stop the unit, by sequencer or by hand.
 - Look inside the machines in 3D and follow air, gas, steam and water.
 - Sit in the control room. The screens show live data and the push buttons work.
-- See the gas coast: FSRU BW Batangas, an LNG carrier, the PHLNG terminal, the Malampaya platform, pipeline and onshore plant, with Santa Rita and San Lorenzo next door. Choose the LNG share and stop a supplier.
+- See the gas coast: FSRU BW Batangas, an LNG carrier, the PHLNG terminal, the Malampaya platform, pipeline and onshore plant, with Santa Rita, San Lorenzo and San Gabriel around you. Choose the LNG share and stop a supplier.
 - Follow the mid-merit gas auction: ERC GAT prices, draft fuel cost caps and a live settlement for the running plant.
 - Meet 29 people who walk their rounds. Tap them, send them, or walk as one of them.
 - Start 28 faults and 5 emergencies, then send the crew or walk there yourself.
@@ -26,7 +26,7 @@ Download the folder and open `index.html`.
 
 ## The model
 
-Real-time physics in `js/model.js`: gas turbine, three-pressure reheat HRSG, steam turbine with clutch, condenser, cooling tower, generator, Luzon grid, controls and 30 protection channels. Saturated steam follows IAPWS-IF97. Other steam properties are fits.
+Real-time physics in `js/model.js`: gas turbine, three-pressure reheat HRSG, steam turbine with clutch, condenser, seawater cooling, generator, Luzon grid, controls and 30 protection channels. Saturated steam follows IAPWS-IF97. Other steam properties are fits.
 
 | At 15 °C | Published by Siemens Energy | This model |
 |---|---|---|

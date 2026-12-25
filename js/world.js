@@ -7,13 +7,13 @@ let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return see
 const hs = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const no = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (hs(i, j) * (1 - f) + hs(i + 1, j) * f) * (1 - g) + (hs(i, j + 1) * (1 - f) + hs(i + 1, j + 1) * f) * g; };
 const fbm = (x, y) => no(x, y) * 0.55 + no(x * 2.1, y * 2.1) * 0.28 + no(x * 4.3, y * 4.3) * 0.17;
-const CX = 25, SHORE = 185;
+/* the land is made in its own frame, sea towards +z, then turned so that the bay lies on the boiler side of the plant */
+const CX = -150, SHORE = 185, OFF = -45, toLocal = (x, z) => [z, OFF - x];
 
 /* ground height: level around the plant and along the coast, hills inland and to the sides */
 function height(x, z) {
-  const dx = Math.max(0, Math.abs(x - CX) - 250), dz = Math.max(0, -z - 175), d = Math.hypot(dx * 0.75, dz), inland = ss(140, -60, z);
+  const dx = Math.max(0, Math.abs(x - CX) - 530), dz = Math.max(0, -z - 400), d = Math.hypot(dx * 0.75, dz), inland = ss(140, -60, z);
   let y = ss(20, 460, d) * inland * (10 + Math.pow(fbm(x * 0.0052 + 9, z * 0.0052), 1.5) * 190);
-  if (Math.abs(x - 20) > 748) y -= ss(150, 186, z) * 12;
   return y - 0.02;
 }
 
@@ -23,12 +23,12 @@ function groundMap(W, D, z0) { // 2048 px over the whole terrain
   x.fillStyle = '#5f7a3b'; x.fillRect(0, 0, 2048, 2048);
   for (let i = 0; i < 1500; i++) { const a = rnd() * 2048, b = rnd() * 2048, r = 8 + rnd() * 50; x.fillStyle = `rgba(${rnd() < 0.5 ? '70,98,46' : '118,128,66'},${0.05 + rnd() * 0.09})`; x.beginPath(); x.ellipse(a, b, r, r * 0.6, rnd() * 3, 0, 7); x.fill(); }
   /* rice fields: rows of plots with raised edges */
-  x.save(); for (const [ax, az, nx, nz, ang] of [[-560, -430, 9, 8, 0.12], [300, -420, 10, 9, -0.08], [-190, -350, 11, 5, 0.03], [-690, -120, 9, 7, 0.05], [290, -130, 10, 6, -0.05]]) {
+  x.save(); for (const [ax, az, nx, nz, ang] of [[-1150, -420, 11, 14, 0.05], [-760, -900, 24, 14, 0.03], [230, -640, 13, 11, -0.06], [420, -250, 11, 9, -0.05], [-1000, 20, 7, 4, 0.02]]) {
     x.save(); x.translate(X(ax), Z(az)); x.scale(sx, sz); x.rotate(ang); let oz = 0;
     for (let j = 0; j < nz; j++) { const hh = 20 + rnd() * 14; let ox = 0; for (let i = 0; i < nx; i++) { const ww = 26 + rnd() * 22; x.fillStyle = FIELD[rnd() * FIELD.length | 0]; x.fillRect(ox, oz, ww - 2.2, hh - 2.2); ox += ww; } oz += hh; } x.restore(); } x.restore();
   /* graded gravel around the fence, sand along the coast */
   const g = (a, b, w, h, col, blur) => { x.save(); x.filter = `blur(${blur}px)`; x.fillStyle = col; x.fillRect(X(a), Z(b), w * sx, h * sz); x.restore(); };
-  g(-104, -98, 272, 178, '#85847a', 3); g(-242, -126, 134, 234, '#85847a', 3); g(-226, 104, 100, 66, '#85847a', 3); g(194, 90, 84, 80, '#85847a', 3); g(-60, 78, 18, 104, '#85847a', 3); g(12, 78, 30, 104, '#85847a', 3); g(-1600, 172, 3300, 20, '#c0ae84', 3);
+  g(-356, -200, 432, 382, '#85847a', 3); g(44, -352, 168, 150, '#7d7b71', 3); g(-262, -368, 150, 158, '#85847a', 3); g(-612, 84, 106, 74, '#85847a', 3); g(268, 84, 104, 84, '#85847a', 3); g(-470, 96, 104, 84, '#9a8d6f', 6); g(66, -78, 1100, 9, '#6b6b68', 1); g(-1500, -196, 1144, 9, '#6b6b68', 1); g(150, -205, 9, 130, '#6b6b68', 1); g(-1600, 172, 3300, 20, '#c0ae84', 3);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function terrain(v, S) {
@@ -54,19 +54,22 @@ function palm() {
     for (let k = 0; k < 3; k++) { const t0 = k / 3, t1 = (k + 1) / 3; for (const e of [-1, 1]) { const A = pt(t0, 0), B = pt(t1, 0), C1 = pt(t0, e * wd[k]), D1 = pt(t1, e * wd[k + 1]); P.push(...(e > 0 ? [...A, ...C1, ...B, ...B, ...C1, ...D1] : [...A, ...B, ...C1, ...B, ...D1, ...C1])); } } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * 0.3, 0.9, n.getZ(i) * 0.3); L.push([g, 0x6f9a3c, 0xa9c05a]); return merge(L);
 }
+function sway(v, m) { const U = v.windU = v.windU || { uWt: { value: 0 }, uWs: { value: 1 } }; m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWt,uWs;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.07+instanceMatrix[3].z*.05,hh=max(0.,position.y-1.);transformed.x+=(sin(uWt*1.3+ph)+.4*sin(uWt*3.1+ph*3.+position.y))*hh*.022*uWs;transformed.z+=cos(uWt*1.1+ph*1.7)*hh*.014*uWs;\n#endif'); }; return m; }
 function trees(v, S) {
-  const busy = (x, z) => (x > -246 && x < 178 && z > -126 && z < 86) || (x < -118 && x > -230 && z > 80 && z < 183) || (x > 190 && x < 284 && z > 86 && z < 183) || (Math.abs(x - CX) < 190 && z >= 82 && z < 183) || (Math.abs(x - 215) < 60 && Math.abs(z + 8) < 12);
-  const put = (g, n, pick, s0, s1, side) => { const m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.3, side: side || T.FrontSide }), n), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), c = new T.Color(), at = []; let i = 0; for (let t = 0; t < n * 40 && i < n; t++) { const [x, z] = pick(); if (busy(x, z)) continue; const k = s0 + rnd() * (s1 - s0); E.set((rnd() - 0.5) * 0.12, rnd() * 6.28, (rnd() - 0.5) * 0.12); M.compose(V(x, height(x, z) - 0.1, z), Q.setFromEuler(E), V(k, k * (0.9 + rnd() * 0.25), k)); m.setMatrixAt(i, M); const b = 0.8 + rnd() * 0.4; m.setColorAt(i, c.setRGB(b, b * (0.95 + rnd() * 0.1), b * 0.92)); at.push([x, z, k]); i++; } m.count = i; m.frustumCulled = false; S.add(m); return at; };
+  const busy = (lx, lz) => { const x = OFF - lz, z = lx; return (x > -232 && x < 152 && z > -356 && z < 78) || (x > 150 && x < 312 && z > 40 && z < 214) || (x > 150 && x < 324 && z > -266 && z < -108) || (x < -120 && z > -616 && z < -504) || (x < -120 && z > 266 && z < 376) || (x < -130 && z > -476 && z < -364) || (Math.abs(x - 28) < 9 && z > 0) || (Math.abs(x - 155) < 8 && z < -340) || (x > 140 && x < 760 && z > -46 && z < 20) || (Math.abs(x - 155) < 10 && z > -360 && z < 60); };
+  const put = (g, n, pick, s0, s1, side, any) => { const m = new T.InstancedMesh(g, sway(v, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: side ? 0.35 : 0.75, side: side || T.FrontSide })), n), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), c = new T.Color(), at = []; let i = 0; for (let t = 0; t < n * 40 && i < n; t++) { const [x, z] = pick(); if (!any && busy(x, z)) continue; const k = s0 + rnd() * (s1 - s0); E.set((rnd() - 0.5) * 0.12, rnd() * 6.28, (rnd() - 0.5) * 0.12); M.compose(V(x, height(x, z) - 0.1, z), Q.setFromEuler(E), V(k, k * (0.9 + rnd() * 0.25), k)); m.setMatrixAt(i, M); const b = 0.8 + rnd() * 0.4; m.setColorAt(i, c.setRGB(b, b * (0.95 + rnd() * 0.1), b * 0.92)); at.push([x, z, k]); i++; } m.count = i; m.frustumCulled = false; S.add(m); return at; };
   const q = v.mob ? 0.45 : 1, at = [];
-  at.push(...put(broad(), Math.round(1000 * q), () => { for (let i = 0; i < 12; i++) { const x = CX + (rnd() - 0.5) * 1300, z = 130 - rnd() * 800; if (fbm(x * 0.011 + 3, z * 0.011) > 0.5 - ss(10, 60, height(x, z)) * 0.16) return [x, z]; } return [900, -500]; }, 0.9, 1.9));
-  at.push(...put(palm(), Math.round(230 * q), () => rnd() < 0.72 ? [CX + (rnd() < 0.5 ? -1 : 1) * (192 + rnd() * 430), 118 + rnd() * 52] : [CX + (rnd() - 0.5) * 620, -84 - rnd() * 50], 0.85, 1.35, T.DoubleSide));
+  at.push(...put(broad(), Math.round(1500 * q), () => { for (let i = 0; i < 12; i++) { const x = CX + (rnd() - 0.5) * 1500, z = 150 - rnd() * 1000; if (fbm(x * 0.011 + 3, z * 0.011) > 0.5 - ss(10, 60, height(x, z)) * 0.16) return [x, z]; } return [900, -500]; }, 0.9, 1.9));
+  at.push(...put(palm(), Math.round(230 * q), () => rnd() < 0.62 ? [CX + (rnd() - 0.5) * 1300, 112 + rnd() * 62] : [CX + (rnd() < 0.5 ? -205 : 235) + (rnd() - 0.5) * 30, 170 - rnd() * 330], 0.85, 1.35, T.DoubleSide));
+  /* planted rows inside the fence: the gap between the two plants, the road verges, the lawn by the gate */
+  { const P = []; for (let i = 0; i < 12; i++) P.push([-66 + i * 9.4, -212]); for (let i = 0; i < 22; i++) P.push([-95, -66 - i * 12]); for (let i = 0; i < 10; i++) P.push([-170 - (i % 4) * 10, -262 - Math.floor(i / 4) * 18 - i], [-182 + (i % 3) * 9, 34 + (i % 4) * 5]); for (let i = 0; i < 7; i++) P.push([-60 + i * 9.6, 62], [62 + i * 10, 62]); const f = P.map(a => toLocal(a[0], a[1])); let n = 0; const G = (g, k, L, s0, s1, sd) => { n = 0; at.push(...put(g, L.length, () => L[n++ % L.length], s0, s1, sd, 1)); }; G(broad(), 1, f.filter((_, i) => i % 3), 0.55, 0.85); G(palm(), 1, f.filter((_, i) => i % 3 === 0), 0.7, 0.95, T.DoubleSide); }
   /* soft ground shade under every plant */
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(12,20,8,.62)'); g.addColorStop(0.55, 'rgba(12,20,8,.36)'); g.addColorStop(1, 'rgba(12,20,8,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   const low = at.filter(a => height(a[0], a[1]) < 2), sh = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }), low.length), M = new T.Matrix4(); low.forEach((a, i) => { M.makeScale(8.5 * a[2], 1, 7 * a[2]); M.setPosition(a[0] - 1.5 * a[2], height(a[0], a[1]) + 0.12, a[1] - 1.8 * a[2]); sh.setMatrixAt(i, M); }); sh.frustumCulled = false; S.add(sh);
 }
 
 const NOISE = 'float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}';
-const OUT = '\n#include <colorspace_fragment>\n}';
+const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 function water(v, S, grade) {
   const U = v.seaU = { uT: { value: 0 }, uY: { value: -grade }, uC: { value: 900 }, uB: { value: 0 }, uF: { value: SHORE }, uW: { value: 0.35 }, uIn: { value: 0 }, uFog: { value: new T.Color() }, uSky: { value: new T.Color() }, uFn: { value: 330 }, uFf: { value: 1000 }, uL: { value: 1 } }, g = new T.PlaneGeometry(1500, 1150, 110, 190); g.rotateX(-Math.PI / 2);
   { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + 230; p.setX(i, x * (1 + 1.4 * Math.pow(Math.abs(x) / 750, 3))); if (z > 380) { const u = (z - 380) / 425; p.setZ(i, 380 + (z - 380) * (1 + 1.6 * u * u) - 230); } } }
@@ -78,11 +81,11 @@ y+=w*o*mix(1.,.3,smoothstep(200.,170.,p.z))+vC*1.2*step(p.z,184.)+cr;vS=smoothst
 float H(vec2 p){return n(p*.16+vec2(uT*.10,-uT*.34))*1.5+n(p*.47+vec2(-uT*.35,-uT*.5))*.55+n(p*1.25+vec2(uT*.6,-uT*.9))*.2;}
 void main(){vec2 q=vP.xz;float land=uIn*smoothstep(205.,180.,q.y),silt=uIn*smoothstep(420.,150.,q.y+n(q*.02+uT*.015)*70.),calm=1.-smoothstep(120.,620.,vD);
 float e=.35,h0=H(q);vec3 N=normalize(vec3((h0-H(q+vec2(e,0.)))/e*(.16+.3*calm)*(1.-land*.35),1.,(h0-H(q+vec2(0.,e)))/e*(.16+.3*calm)*(1.-land*.35)));
-vec3 E=normalize(cameraPosition-vP),R=reflect(-E,N);R.y=abs(R.y);float f=.03+.72*pow(1.-max(dot(N,E),0.),4.);
+vec3 cL=vec3(cameraPosition.z,cameraPosition.y,-45.-cameraPosition.x);vec3 E=normalize(cL-vP),R=reflect(-E,N);R.y=abs(R.y);float f=.03+.72*pow(1.-max(dot(N,E),0.),4.);
 vec3 sea=mix(vec3(.012,.085,.135),vec3(.03,.21,.225),smoothstep(330.,188.,q.y)*.8);sea*=.86+h0*.14;
 vec3 mud=mix(vec3(.105,.118,.085),vec3(.175,.172,.115),n(q*.035+uT*.02));vec3 c=mix(sea,mud,silt*.86);
 c=mix(c,mix(uFog,uSky,clamp(R.y*1.7,0.,1.)),f);
-vec3 L=normalize(vec3(45.,90.,70.));c+=vec3(1.,.93,.78)*pow(max(dot(R,L),0.),220.)*1.6*calm*uL;
+vec3 L=normalize(vec3(70.,90.,-45.));c+=vec3(1.,.93,.78)*pow(max(dot(R,L),0.),220.)*1.6*calm*uL;
 float a=n(q*.55+vec2(uT*.3,-uT*.8)),b=n(q*1.9-vec2(uT*.5,uT*.7)),fm=a*.62+b*.38;
 float foam=vC*smoothstep(.62-vC*.5,.8,fm+vC*.22);
 foam=max(foam,smoothstep(204.,187.,q.y)*step(184.,q.y)*smoothstep(.5,.72,fm+.1*sin(q.y*.9+uT*1.2)));
@@ -99,5 +102,5 @@ if(y>.015){vec2 p=r.xz/(y+.16)*2.2+vec2(t*.012,t*.004);float f=n(p)*.5+n(p*2.1+7
   m.renderOrder = -10; m.frustumCulled = false; m.userData.site = m.userData.keep = true; v.sc.add(m);
   return v.skyW = [new T.Color(0x3d78b0), new T.Color(0x465157), new T.Color(0xb4cad6), new T.Color(0x76838a)]; // clear zenith, storm zenith, clear horizon, storm horizon
 }
-root.World = { height, build(v, S, grade) { seed = 11; terrain(v, S); trees(v, S); water(v, S, grade); sky(v); } };
+root.World = { height: (x, z) => height(...toLocal(x, z)), build(v, S, grade) { seed = 11; const G = new T.Group(); G.rotation.y = -Math.PI / 2; G.position.x = OFF; S.add(G); terrain(v, G); trees(v, G); water(v, G, grade); sky(v); } };
 })(self);

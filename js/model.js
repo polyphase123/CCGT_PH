@@ -1,5 +1,5 @@
 /* Physics of one single-shaft combined-cycle unit in the Siemens SCC6-8000H class.
-   Gas turbine, three-pressure reheat HRSG, steam turbine with clutch, condenser, cooling tower, generator, grid,
+   Gas turbine, three-pressure reheat HRSG, steam turbine with clutch, condenser, seawater cooling, generator, grid,
    controls, protection, start sequencer, faults and market. SI units; pressures in bar, temperatures in degC, flows in kg/s, power in MW.
    A training model: lumped, tuned to published figures, not a design tool. */
 (function (root) {
@@ -16,7 +16,7 @@ const hs = (p, t) => { const r = 858 / (t + K0); return 2480.5 + 1.93 * t + 0.00
 const wetBulb = (t, rh) => t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.676331) + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
 
 /* ---------- constants ---------- */
-const K = { rpm: 3600, W0: 625, PR0: 20, mf0: 14.95, LHV: 49000, TAT0: 630, Pgt: 296, etaC: 0.9, etaT: 0.901, J1: 27000, J2: 8500, Hp0: 160, Ip0: 32, Lp0: 4.6, Th0: 585, S: 487, kV: 22, grid: 230, Xd: 1.75, Xt: 0.14, SFC: 11, purge: 780, ign: 800, sfcOff: 2350, cells: 8, minLoad: 0.5, Tret: 25 };
+const K = { rpm: 3600, W0: 625, PR0: 20, mf0: 14.95, LHV: 49000, TAT0: 630, Pgt: 296, etaC: 0.9, etaT: 0.901, J1: 27000, J2: 8500, Hp0: 160, Ip0: 32, Lp0: 4.6, Th0: 585, S: 487, kV: 22, grid: 230, Xd: 1.75, Xt: 0.14, SFC: 11, purge: 780, ign: 800, sfcOff: 2350, minLoad: 0.5, Tret: 25 };
 const T30 = 1695, W30 = 640; // reference turbine inlet state
 
 /* ---------- protection: every trip with its channel, limit and delay ---------- */
@@ -57,7 +57,7 @@ const ALARMS = [
   ['gtt', 1, 'Gas turbine trip', p => p.p.gt], ['stt', 1, 'Steam turbine trip', p => p.p.st], ['gent', 1, 'Generator trip', p => p.p.gen],
   ['tatH', 1, 'Exhaust temperature high', p => p.s.TAT > 648], ['spr', 2, 'Exhaust temperature spread high', p => p.o.spread > 40], ['vibH', 2, 'GT vibration high', p => p.s.vib > 9.3], ['brgH', 2, 'Bearing temperature high', p => p.s.brg > 105],
   ['lubeL', 1, 'Lube oil pressure low', p => p.s.lube < 1.6 && p.s.n > 200], ['gasL', 1, 'Fuel gas pressure low', p => p.s.pGas < 29], ['supM', 1, 'Malampaya supply lost', p => p.faults.mala], ['supF', 1, 'LNG supply lost', p => p.faults.fsru], ['humH', 2, 'Combustion dynamics high', p => p.s.hum > 35], ['srg', 1, 'Surge margin low', p => p.o.surgeM < 7 && p.s.n > 3000 && p.s.fuelOn],
-  ['filt', 3, 'Inlet filter pressure drop high', p => p.s.dpF > 14], ['igvF', 2, 'Guide vanes do not follow', p => p.faults.igv], ['lubeB', 2, 'Main lube oil pump off, standby running', p => p.faults.lubep], ['cwpF', 1, 'Cooling water pump tripped', p => p.faults.cwp], ['fanF', 2, 'Cooling tower fans stopped', p => p.faults.fans], ['airF', 2, 'Air in the condenser high', p => p.s.air > 0.3 && p.s.cwOn], ['foul', 3, 'Compressor fouled, wash advised', p => p.s.foul > 0.35], ['nox', 2, 'NOx above permit', p => p.o.NOx > 25 && p.s.brk && p.o.gtLoad > 0.5 && p.s.fuelOn], ['co', 3, 'CO high at low load', p => p.s.fuelOn && p.s.brk && p.o.CO > 100],
+  ['filt', 3, 'Inlet filter pressure drop high', p => p.s.dpF > 14], ['igvF', 2, 'Guide vanes do not follow', p => p.faults.igv], ['lubeB', 2, 'Main lube oil pump off, standby running', p => p.faults.lubep], ['cwpF', 1, 'Cooling water pump tripped', p => p.faults.cwp], ['fanF', 2, 'Seawater intake screens blocked', p => p.faults.fans], ['airF', 2, 'Air in the condenser high', p => p.s.air > 0.3 && p.s.cwOn], ['foul', 3, 'Compressor fouled, wash advised', p => p.s.foul > 0.35], ['nox', 2, 'NOx above permit', p => p.o.NOx > 25 && p.s.brk && p.o.gtLoad > 0.5 && p.s.fuelOn], ['co', 3, 'CO high at low load', p => p.s.fuelOn && p.s.brk && p.o.CO > 100],
   ['hpL', 1, 'HP evaporator water low', p => p.s.lHP < 25], ['ipL', 1, 'IP drum level low', p => p.s.lIP < 28], ['ipH', 2, 'IP drum level high', p => p.s.lIP > 74], ['lpL', 1, 'LP drum level low', p => p.s.lLP < 28], ['lpH', 2, 'LP drum level high', p => p.s.lLP > 74],
   ['hpTh', 2, 'HP steam temperature high', p => p.s.Ths > 596], ['byp', 3, 'HP bypass open', p => p.s.bHP > 0.05], ['strs', 2, 'ST rotor stress high', p => Math.abs(p.o.stress) > 100 && p.s.stOn], ['clu', 3, 'ST clutch disengaged on load', p => p.s.brk && !p.s.clutch && p.o.gtLoad > 0.6],
   ['vacL', 2, 'Condenser pressure high', p => p.s.pC > 0.16 && p.s.cwOn], ['cw', 1, 'Cooling water flow low', p => p.o.Wcw < 3000 && p.s.fuelOn], ['fwp', 2, 'Feed pump tripped', p => p.faults.fwp], ['tube', 2, 'HRSG water loss, tube leak suspected', p => p.s.leak > 1], ['dem', 3, 'Demineralised water tank low', p => p.s.demi < 30], ['hot', 3, 'Hotwell level low', p => p.s.lHW < 30],
@@ -71,7 +71,7 @@ const FAULTS = {
   mala: ['Malampaya gas stops', 'Gas supply'], fsru: ['FSRU stops sending gas', 'Gas supply'],
   gasP: ['Gas supply pressure falls', 'Gas turbine'], flame: ['Flame out', 'Gas turbine'], filter: ['Inlet filters clog', 'Gas turbine'], fouling: ['Compressor fouling', 'Gas turbine'], igv: ['Inlet guide vanes stick', 'Gas turbine'], burner: ['Burner nozzle blocks', 'Gas turbine'], humm: ['Combustor humming', 'Gas turbine'], bearing: ['Bearing overheats', 'Gas turbine'], unbal: ['Rotor vibration', 'Gas turbine'], lubep: ['Main lube oil pump trips', 'Gas turbine'],
   fwp: ['Running feed pump trips', 'HRSG'], ipv: ['IP drum valve fails shut', 'HRSG'], lpv: ['LP drum valve fails open', 'HRSG'], leak: ['HRSG tube leak', 'HRSG'], spray: ['HP attemperator fails', 'HRSG'],
-  hpbp: ['HP bypass sticks open', 'Steam turbine'], stv: ['ST control valve closes', 'Steam turbine'], cwp: ['One cooling water pump trips', 'Cooling'], vacuum: ['Air leaks into the condenser', 'Cooling'], fans: ['Cooling tower fans stop', 'Cooling'],
+  hpbp: ['HP bypass sticks open', 'Steam turbine'], stv: ['ST control valve closes', 'Steam turbine'], cwp: ['One cooling water pump trips', 'Cooling'], vacuum: ['Air leaks into the condenser', 'Cooling'], fans: ['Seaweed blocks the intake screens', 'Cooling'],
   h2leak: ['Hydrogen leak', 'Electrical'], avr: ['AVR fails, field drops', 'Electrical'], stator: ['Stator earth fault', 'Electrical'], line: ['230 kV line trips', 'Electrical'], unitloss: ['Large Luzon plant trips', 'Electrical'], loadloss: ['Large Luzon load drops off', 'Electrical']
 };
 /* ---------- site emergencies ---------- */
@@ -87,17 +87,17 @@ const PRICE = [2900, 2700, 2600, 2550, 2600, 2900, 3400, 4200, 5200, 6100, 6900,
 const priceAt = h => { h = ((h % 24) + 24) % 24; const i = Math.floor(h), f = h - i; return PRICE[i] * (1 - f) + PRICE[(i + 1) % 24] * f; };
 
 class Plant {
-  constructor(ic) { this.Ta = 30; this.RH = 78; this.pa = 1.009; this.load(ic || 'base'); }
+  constructor(ic) { this.Ta = 30; this.RH = 78; this.Tsea = 29; this.pa = 1.009; this.load(ic || 'base'); }
 
   blank() {
     this.faults = {}; this.alarms = []; this.log = []; this.hist = []; this.histT = -99; this.first = null; this.hz = null; this.tim = {}; this.det = {};
     this.p = { gt: false, st: false, gen: false, why: '' };
-    this.c = { unit: true, loadSet: 400, ramp: 20, droop: true, igvMan: null, stAuto: true, avr: true, vset: 1, qset: 0, autoSync: false, cwp: [true, true], vacp: [true, false], fwp: [true, false], fans: 8, tod: 14, sprayAuto: true, bypMan: null, gasPrice: 640, mix: 25, pMal: 600, pLng: 760, seqStop: false, purgeCredit: false, washing: 0, eva: false };
+    this.c = { unit: true, loadSet: 400, ramp: 20, droop: true, igvMan: null, stAuto: true, avr: true, vset: 1, qset: 0, autoSync: false, cwp: [true, true], vacp: [true, false], fwp: [true, false], fans: 4, tod: 14, sprayAuto: true, bypMan: null, gasPrice: 640, mix: 25, pMal: 600, pLng: 760, seqStop: false, purgeCredit: false, washing: 0, eva: false };
     this.s = { t: 0, n: 0, ns: 0, clutch: false, sfc: false, fuelOn: false, flame: false, mf: 0, igv: 0, PR: 1, TAT: this.Ta, T3: this.Ta, uL: 0, uT: 1, uN: 0, sp: 0, purge: 0, purged: false, gtState: 'off',
       vib: 0.5, brg: 45, lube: 2.4, pGas: 34, hum: 8, foul: 0.08, dpF: 6, fireDet: 0, esv: false, tcBias: 0,
       TsHP: 60, TsIP: 60, TsLP: 60, pHP: 1, pIP: 1, pLP: 1, lHP: 50, lIP: 50, lLP: 50, mIP: 50, mLP: 50, swIP: 0, Ths: 60, Trh: 60, TsLPs: 60, WfHP: 0, WfIP: 0, WfLP: 0, leak: 0, bHP: 0, bIP: 0, bLP: 0, fgT: 60, iIP: 0, iLP: 0, iHP: 0,
       stOn: false, stRoll: false, y: 0, Trot: 50, Tsurf: 50, Pst: 0, ssc: 0,
-      cwOn: true, Tcw: 31, pC: 1, vacOn: false, air: 0, lHW: 55, demi: 90, gland: false,
+      cwOn: true, Tcw: 29.4, pC: 1, vacOn: false, air: 0, lHW: 55, demi: 90, gland: false,
       brk: false, field: false, Ef: 0, Vt: 0, Q: 0, delta: 0, ph: 0, h2: 5, Tst: 45, Ttx: 50, tie: true, ac: true, island: 14,
       f: 60, dist: 0, Rg: 0, PeF: 0, ufls: 0, E: 0, rev: 0, cost: 0, co2: 0, starts: 0, eoh: 12480, prod: 0 };
     this.o = { Pgt: 0, Pst: 0, Pe: 0, aux: 3, net: 0, W: 0, Wg: 0, eta: 0, etaGT: 0, spread: 4, surgeM: 30, NOx: 0, CO: 0, CO2: 0, gtLoad: 0, WHP: 0, WIP: 0, WLP: 0, WRH: 0, Wcw: 0, stress: 0, Qrej: 0, Tstack: this.Ta, Tg: [0, 0, 0, 0, 0], Pmax: 296, Pch: 0, Pih: 0, Pl: 0, price: 0, Thot: 35, Tfw: 60, Tcond: 40, WfHPs: 0, wL: 0, Wd: 0, WRHt: 0, WLPt0: 0, WHPt: 0, hCR: 3000, pX: 0.1, TxI: 60, Tm: 60, twb: 27, Pshaft: 0, fuelMW: 0, HR: 0, I: 0, premix: false, droopMW: 0, lim: 630, Ti: this.Ta, spH: 70, ThsSp: 585, spray: 0, supHP: 0, fw: 0, revH: 0, costH: 0, gkwh: 0, Q: [0, 0, 0, 0, 0, 0, 0] };
@@ -116,8 +116,8 @@ class Plant {
     if (!s.brk) { for (let i = 0; i < 40; i++) { this.quiet = true; this.step(0.05); } this.quiet = false; s.t = 0; this.log = []; this.alarms = []; this.hist = []; this.histT = -99; s.rev = s.cost = 0; }
     this.evt('Loaded: ' + ({ base: 'base load', part: 'part load, 240 MW', hot: 'stopped overnight, hot', warm: 'stopped over a weekend, warm', cold: 'stopped for a week, cold' }[ic] || ic)); return this;
   }
-  snap() { return JSON.stringify({ s: this.s, c: this.c, p: this.p, f: this.faults, a: [this.Ta, this.RH], q: this.seq, o: this.o }); }
-  restore(j) { const d = JSON.parse(j), u = v => v === undefined ? undefined : v; this.blank(); Object.assign(this.s, d.s); Object.assign(this.c, d.c); Object.assign(this.p, d.p); Object.assign(this.o, d.o); this.faults = d.f; [this.Ta, this.RH] = d.a; Object.assign(this.seq, d.q); this.histT = this.s.t - 99; this.tied = this.s.brk && this.live(); this.evt('Snapshot restored'); return u(this); }
+  snap() { return JSON.stringify({ s: this.s, c: this.c, p: this.p, f: this.faults, a: [this.Ta, this.RH, this.Tsea], q: this.seq, o: this.o }); }
+  restore(j) { const d = JSON.parse(j), u = v => v === undefined ? undefined : v; this.blank(); Object.assign(this.s, d.s); Object.assign(this.c, d.c); Object.assign(this.p, d.p); Object.assign(this.o, d.o); this.faults = d.f; [this.Ta, this.RH] = d.a; this.Tsea = d.a[2] || 29; Object.assign(this.seq, d.q); this.histT = this.s.t - 99; this.tied = this.s.brk && this.live(); this.evt('Snapshot restored'); return u(this); }
 
   evt(m, k) { if (this.quiet) return; this.log.push({ t: this.s.t, m, k: k || 'info' }); if (this.log.length > 600) this.log.shift(); }
   act(m) { this.evt(m, 'op'); if (this.onact) this.onact(m); }
@@ -231,8 +231,8 @@ class Plant {
   }
 
   condenser(dt) {
-    const s = this.s, o = this.o, c = this.c, F = this.faults, _ = F.cwp && s.cwpBad >= 0 && (c.cwp[s.cwpBad] = false), np = c.cwp.filter(Boolean).length * (s.ac ? 1 : 0), W = o.Wcw = lag(o.Wcw, np === 2 ? 6100 : np ? 3900 : 0, 6, dt); s.cwOn = W > 1500;
-    const wd = o.WHP * (s.bHP > 0.02 && !s.stOn ? 0 : 0), Wd = o.wL + Math.max(0, o.WRH - o.WRHt) * 1.25 + s.bLP * s.pLP * 5 + wd, hx = o.wL ? 2330 : 2550, Q = o.Qrej = (o.wL * 2150 + (Wd - o.wL) * hx) / 1000; o.Wd = Wd; const dT = W > 100 ? Q * 1000 / (W * 4.18) : 0, twb = o.twb = wetBulb(this.Ta, this.RH), nf = F.fans ? 0 : c.fans * (s.ac ? 1 : 0), ap = (3 + 0.0105 * Q) * Math.pow(8 / Math.max(nf, 1.6), 0.75) * Math.pow(cl(W / 6100, 0.3, 1), 0.2); s.Tcw = lag(s.Tcw, twb + (Q > 5 ? ap : 2.5), 210, dt); o.Thot = s.Tcw + dT;
+    const s = this.s, o = this.o, c = this.c, F = this.faults, _ = F.cwp && s.cwpBad >= 0 && (c.cwp[s.cwpBad] = false), np = c.cwp.filter(Boolean).length * (s.ac ? 1 : 0), W = o.Wcw = lag(o.Wcw, (np === 2 ? 6100 : np ? 3900 : 0) * Math.pow(cl(F.fans ? 0.55 : Math.min(4, c.fans), 0.4, 4) / 4, 0.45), 6, dt); s.cwOn = W > 1500;
+    const wd = o.WHP * (s.bHP > 0.02 && !s.stOn ? 0 : 0), Wd = o.wL + Math.max(0, o.WRH - o.WRHt) * 1.25 + s.bLP * s.pLP * 5 + wd, hx = o.wL ? 2330 : 2550, Q = o.Qrej = (o.wL * 2150 + (Wd - o.wL) * hx) / 1000; o.Wd = Wd; const dT = W > 100 ? Q * 1000 / (W * 4.18) : 0; o.twb = this.Tsea; s.Tcw = lag(s.Tcw, this.Tsea + 0.4, 210, dt); o.Thot = s.Tcw + dT;
     s.vacOn = (c.vacp[0] || c.vacp[1]) && s.ac; if (!s.gland && s.vacOn) s.gland = s.pLP > 1.3 || s.vacOn; s.air = lag(s.air, F.vacuum ? (c.vacp[0] && c.vacp[1] ? 0.09 : 0.27) : c.vacp[1] && c.vacp[0] ? 0 : 0.004, F.vacuum ? 160 : 60, dt); const Tc = s.Tcw + dT + 3.2 + 0.006 * Q; let tgt = s.cwOn ? psat(Tc) + s.air : Q > 3 ? 1.2 : 0.35; if (!s.vacOn) tgt = Math.max(tgt, 1.0); s.pC = lag(s.pC, tgt, s.pC > tgt ? (s.pC > 0.2 ? 95 : 25) : s.cwOn ? (s.vacOn ? 14 : 700) : 9, dt); o.Tcond = tsat(s.pC > 0.3 ? 0.08 : s.pC); s.lHW = cl(s.lHW + ((o.Wd - s.WfHP - s.WfIP - s.WfLP) / 900 + (s.demi > 5 ? (55 - s.lHW) * 0.02 : 0)) * dt, 0, 100);
   }
 
@@ -260,7 +260,7 @@ class Plant {
   }
 
   balance(dt) {
-    const s = this.s, o = this.o, c = this.c, on = s.fuelOn ? 1 : 0; o.aux = !s.ac ? 0 : 1.3 + 1.15 * c.cwp.filter(Boolean).length + (this.faults.fans ? 0 : 0.13 * c.fans) + (o.fw ? 0.6 + 2.3 * Math.pow(o.WHP / 76, 1.3) : 0) + 0.3 * c.vacp.filter(Boolean).length + (s.sfc ? 9 : 0) + 0.4 * on; o.net = o.Pe - o.aux; o.fuelMW = s.mf * K.LHV / 1000; o.eta = o.fuelMW > 40 && o.net > 0 ? o.net / o.fuelMW * 100 : 0; o.etaGT = o.fuelMW > 40 ? o.Pgt / o.fuelMW * 100 : 0; o.HR = o.eta ? 360000 / o.eta : 0;
+    const s = this.s, o = this.o, c = this.c, on = s.fuelOn ? 1 : 0; o.aux = !s.ac ? 0 : 1.3 + 1.15 * c.cwp.filter(Boolean).length + (this.faults.fans ? 0 : 0.26 * Math.min(4, c.fans)) + (o.fw ? 0.6 + 2.3 * Math.pow(o.WHP / 76, 1.3) : 0) + 0.3 * c.vacp.filter(Boolean).length + (s.sfc ? 9 : 0) + 0.4 * on; o.net = o.Pe - o.aux; o.fuelMW = s.mf * K.LHV / 1000; o.eta = o.fuelMW > 40 && o.net > 0 ? o.net / o.fuelMW * 100 : 0; o.etaGT = o.fuelMW > 40 ? o.Pgt / o.fuelMW * 100 : 0; o.HR = o.eta ? 360000 / o.eta : 0;
     const Tm = this.Ta - 15; o.Pmax = K.Pgt * (1 - 0.0062 * Tm); o.gtLoad = s.fuelOn ? o.Pgt / o.Pmax : 0; const g = o.gtLoad, pre = g > 0.45; o.premix = on && pre; o.NOx = on ? (pre ? 13 + 9 * Math.pow(g, 3) + (this.faults.burner ? 9 : 0) : 32 + 55 * Math.max(0, 0.45 - g)) : 0; o.CO = on ? (g > 0.5 ? 4 : 4 + 900 * Math.pow(Math.max(0, 0.5 - g), 1.6)) : 0; o.CO2 = s.mf * 2.69; o.gkwh = o.net > 5 ? o.CO2 * 3600 / o.net : 0;
     o.price = priceAt(c.tod) * (s.ufls ? 1.6 : 1) * (this.faults.unitloss ? 1.5 : 1); const hr = dt / 3600; o.revH = o.net * o.price; o.costH = s.mf * K.LHV / 1e6 * 3600 * c.gasPrice; if (!this.quiet) { s.prod += Math.max(0, o.Pe) * hr; s.rev += o.revH * hr; s.cost += o.costH * hr; s.co2 += o.CO2 * dt / 1000; if (on) s.eoh += hr; }
   }
@@ -295,7 +295,7 @@ const once = (q, f) => { if (!q.did) { q.did = true; f(); } };
 const warmCap = (p, q) => { const d = cl(p.s.t - (q.tl || p.s.t), 0, 1); q.tl = p.s.t; q.cap = q.cap || (p.s.Trot > 200 ? 150 : 95); if (Math.abs(p.o.stress) < 78 && p.o.Pe > q.cap - 15) q.cap += 0.12 * d; p.seqCap = p.s.Trot > 400 ? 1e9 : q.cap; return ''; };
 const START = [
   { n: 'Check permissives', go: p => p.p.gt || p.p.st || p.p.gen ? 'Reset the trips' : p.s.lube < 1.5 ? 'Waiting for lube oil' : p.s.pGas < 27 ? 'Waiting for gas pressure' : true },
-  { n: 'Cooling water and vacuum', go: (p, q) => { once(q, () => { p.c.cwp = [true, true]; p.c.vacp = [true, true]; p.c.fans = 8; }); return p.s.pC < 0.16 ? true : 'Condenser pressure ' + p.s.pC.toFixed(2) + ' bar'; } },
+  { n: 'Cooling water and vacuum', go: (p, q) => { once(q, () => { p.c.cwp = [true, true]; p.c.vacp = [true, true]; p.c.fans = 4; }); return p.s.pC < 0.16 ? true : 'Condenser pressure ' + p.s.pC.toFixed(2) + ' bar'; } },
   { n: 'Feedwater to the HRSG', go: (p, q) => { once(q, () => { if (!p.c.fwp.some(Boolean)) p.c.fwp = [true, false]; }); return q.t > 8 && p.s.lIP > 35 && p.s.lLP > 35 && p.s.lHP > 35 ? true : 'Filling the drums'; } },
   { n: 'Roll to purge speed', go: (p, q) => { if (!q.did) { const r = p.crank(); if (r) return r; q.did = true; } return p.s.n > K.purge - 30 ? true : p.s.n.toFixed(0) + ' rpm'; } },
   { n: 'Purge the HRSG', go: p => p.s.purged ? true : Math.round(p.s.purge * 100) + ' percent' },
