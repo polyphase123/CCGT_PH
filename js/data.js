@@ -58,7 +58,18 @@ const CREW = [
   { id: 'aaron', n: 'Engr. Aaron', role: 'HRSG and steam engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'hrsg', pay: 145 },
   { id: 'angel', n: 'Engr. Angel', role: 'Electrical engineer', hat: 0x2b62a0, vest: 0xc7d43a, home: 'gsu', pay: 150 },
   { id: 'mark', n: 'Dr. Mark James', role: 'Performance and chemistry', hat: 0xffffff, vest: 0xe9edef, home: 'demi', pay: 180, coat: 1 },
-  { id: 'ak', n: 'Plant Manager AK', role: 'Plant manager', hat: 0xffffff, vest: 0x23477f, home: 'gate', pay: 200 }
+  { id: 'ak', n: 'Plant Manager AK', role: 'Plant manager', hat: 0xffffff, vest: 0x23477f, home: 'gate', pay: 200 },
+  /* field team: ordinary engineers who happen to share famous first names */
+  { id: 'tony', n: 'Engr. Tony', role: 'Controls engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'gen', pay: 190, long: 0, go: 'gen mcr gt gsu' },
+  { id: 'steve', n: 'Engr. Steve', role: 'Safety engineer', hat: 0x3c7f5d, vest: 0xd8571c, home: 'gate', pay: 160, long: 0, go: 'gate gasy h2 demi' },
+  { id: 'natasha', n: 'Engr. Natasha', role: 'Reliability engineer', hat: 0xf4f4f0, vest: 0xc7d43a, home: 'st', pay: 165, long: 1, go: 'st lube cond gen' },
+  { id: 'bruce', n: 'Engr. Bruce', role: 'Emissions engineer', hat: 0xf4f4f0, vest: 0xe9edef, home: 'hrsg', pay: 155, long: 0, go: 'hrsg demi fwp gasy' },
+  { id: 'thor', n: 'Engr. Thor', role: 'High voltage engineer', hat: 0x2b62a0, vest: 0xc7d43a, home: 'yard', pay: 150, long: 0, go: 'yard gsu gen gate' },
+  { id: 'clint', n: 'Engr. Clint', role: 'Instrument engineer', hat: 0xf2c230, vest: 0xd8571c, home: 'gasy', pay: 130, long: 0, go: 'gasy gt filt hrsg' },
+  { id: 'wanda', n: 'Engr. Wanda', role: 'Water chemistry engineer', hat: 0xf4f4f0, vest: 0xc7d43a, home: 'demi', pay: 135, long: 1, go: 'demi fwp ct cwp' },
+  { id: 'sam', n: 'Engr. Sam', role: 'Cooling system engineer', hat: 0x2b62a0, vest: 0xd8571c, home: 'ct', pay: 125, long: 0, go: 'ct cwp cond fwp' },
+  { id: 'scott', n: 'Engr. Scott', role: 'Mechanical engineer', hat: 0xf2c230, vest: 0xc7d43a, home: 'fwp', pay: 110, long: 0, go: 'fwp st lube cwp' },
+  { id: 'carol', n: 'Engr. Carol', role: 'Shift engineer', hat: 0x3c7f5d, vest: 0xc7d43a, home: 'mcr', pay: 170, long: 1, go: 'mcr gt st yard' }
 ];
 const SAY = {
   franz: ['Net output first, coffee second.', 'If dispatch calls, tell them we are already ramping.', 'Watch the rotor stress, not the clock.', 'One more trip and I am filing leave.', 'The WESM price goes up at seven. So do we.', 'Nobody touches the vacuum breaker. Nobody.'],
@@ -66,7 +77,17 @@ const SAY = {
   aaron: ['Drum level is boring today. I love boring.', 'No HP drum here. Benson, my friend.', 'Tube leak? Listen for the hiss.', 'Pinch point is tight. Like my budget.', 'Stack is at a hundred. We are not wasting much.', 'Spray valve is shut. Steam is where it should be.'],
   angel: ['Twelve o clock on the synchroscope. Not eleven, not one.', 'Grid is at sixty flat. Suspicious.', 'Transformer oil is warm, not hot.', 'Do not stand under the 230 kV line. Ever.', 'AVR is in auto. Leave it there.', 'I can hear the breaker spring charge.'],
   mark: ['A cleaner compressor is cheaper than more gas.', 'Every five millibar of vacuum shows in the heat rate.', 'Humidity is killing the cooling tower today.', 'The conductivity is excellent. I framed the printout.', 'Two thirds of the power comes from one third of the shaft.', 'Heat rate never lies.'],
-  ak: ['How many megawatts right now?', 'Safety meeting at three. Bring your own pandesal.', 'Head office wants a graph that only goes up.', 'Good housekeeping saves lives.', 'I like it when the alarm page is empty.', 'Who parked in the crane bay?']
+  ak: ['How many megawatts right now?', 'Safety meeting at three. Bring your own pandesal.', 'Head office wants a graph that only goes up.', 'Good housekeeping saves lives.', 'I like it when the alarm page is empty.', 'Who parked in the crane bay?'],
+  tony: ['I rewired it. It works better now. Probably.', 'Who set this loop to manual?', 'Give me one hour and a clean signal.'],
+  steve: ['Hard hat, glasses, vest. Then we talk.', 'Permit first. Work second.', 'I can do this round all day.'],
+  natasha: ['That bearing will fail in May. I have the trend.', 'I saw the vibration before the alarm did.', 'Quiet machines hide things.'],
+  bruce: ['NOx is fine. I am calm.', 'Please do not trip the unit. I get upset.', 'Stack is at a hundred. Lovely.'],
+  thor: ['The yard hums. It is a good hum.', 'Lightning season again. I like it.', 'The big hammer is not for the breaker.'],
+  clint: ['Transmitter hit dead centre.', 'One loose wire. Found it from here.', 'I never miss a calibration.'],
+  wanda: ['The water looks pure. The numbers agree.', 'Something feels off in the LP drum.', 'Silica is low. No magic, just resin.'],
+  sam: ['Fans are up. Air is moving.', 'Best view is from the tower deck.', 'Humid again. The tower hates it.'],
+  scott: ['I fit in the pump casing. Do not ask.', 'Small leak, big headache.', 'Has anyone seen my tiny wrench?'],
+  carol: ['I will take the night shift. Again.', 'Ramp it. I have the desk.', 'Dispatch wants more. So do I.']
 };
 /* field jobs: fix a fault by sending the right person to the right place */
 const JOBS = {

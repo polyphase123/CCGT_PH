@@ -11,6 +11,7 @@ Developed by Engr. Franz Xyrlo Tobias, PEE.
 - Start, load, trip and stop the unit, by sequencer or by hand.
 - Look inside the machines in 3D and follow air, gas, steam and water.
 - Sit in the control room. The screens show live data and the push buttons work.
+- Meet 16 engineers who walk their rounds. Tap them, send them, or walk as one of them.
 - Start 26 faults and 5 emergencies, then send the crew or walk there yourself.
 - Follow 10 exercises, or play a three-hour shift in about nine minutes.
 - Point at any value or button to read what it means, also in plain words.
