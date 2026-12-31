@@ -10,7 +10,9 @@ Developed by Engr. Franz Xyrlo Tobias, PEE.
 
 - Start, load, trip and stop the unit, by sequencer or by hand.
 - Look inside the machines in 3D and follow air, gas, steam and water.
-- Sit in the control room. The screens show live data and the push buttons work.
+- Open 15 machines, from the condenser to the generator breaker, with named parts and live water levels, valves and dampers.
+- Sit in the control room. Every screen is live, and the push buttons and hand switches work.
+- Watch the camera move in when somebody works on a fault.
 - See the gas coast: FSRU BW Batangas, an LNG carrier, the PHLNG terminal, the Malampaya platform, pipeline and onshore plant, with Santa Rita, San Lorenzo and San Gabriel around you. Choose the LNG share and stop a supplier.
 - See the plant's situation today, contract, gas and market, and run six of those days.
 - Read the real plant's record from October 2025 to November 2026: output, fuel, heat rate and cost by month, from Meralco's filings to the ERC and its website. Then run the unit like that month.
